@@ -13,7 +13,9 @@
   const cover = [1, 1];
   let renderer;
   let frame = 0;
-  let lastPaint = 0;
+  let lastPaint;
+  let idleTime = 0;
+  let surfaceNeedsResize = true;
   let lastPointer;
 
   // Damped wave fronts spread on the surface and displace the pool texture.
@@ -140,12 +142,13 @@
     gl.uniform1i(imageUniform, 0);
 
     return {
-      draw(time) {
+      draw(time, idleTime) {
+        if (gl.isContextLost()) return false;
         const {width, height} = canvas;
         gl.viewport(0, 0, width, height);
         gl.uniform2fv(coverUniform, cover);
         gl.uniform1f(aspectUniform, width / height);
-        gl.uniform1f(phaseUniform, idlePhase(time));
+        gl.uniform1f(phaseUniform, idlePhase(idleTime));
         gl.uniform1f(motionUniform, reducedMotion.matches ? 0 : 1);
         waveData.fill(0);
         waves.forEach(({x,y,start,strength}, index) => {
@@ -153,6 +156,7 @@
         });
         gl.uniform4fv(waveUniform, waveData);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        return true;
       },
     };
   }
@@ -160,13 +164,14 @@
   // Refract the clipped water in strips when WebGL is unavailable.
   function createRippleOverlay() {
     const replacement = canvas.cloneNode();
+    replacement.hidden = true;
     canvas.replaceWith(replacement);
     canvas = replacement;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
     return {
-      draw(time) {
+      draw(time, idleTime) {
         const {width, height} = canvas;
         const imageWidth = width / cover[0];
         const imageHeight = height / cover[1];
@@ -179,7 +184,7 @@
         ctx.clip();
 
         if (!reducedMotion.matches) {
-          const phase = idlePhase(time);
+          const phase = idlePhase(idleTime);
           const lengthwise = .010 * Math.sin(phase * 3) + .0025 * Math.sin(phase * 6 - .55);
           const crosswise = .0065 * Math.sin(phase * 4 + .9) + .0018 * Math.sin(phase * 8 + .25);
           const scaleX = image.naturalWidth / imageWidth;
@@ -224,6 +229,7 @@
           }
         }
         ctx.restore();
+        return true;
       },
     };
   }
@@ -242,6 +248,7 @@
       canvas.width = width;
       canvas.height = height;
     }
+    return true;
   }
 
   function requestFrame() {
@@ -257,11 +264,15 @@
 
     if (!waves.length && reducedMotion.matches) {
       canvas.hidden = true;
+      lastPaint = undefined;
       return;
     }
-    if (now - lastPaint >= 1000 / 34) {
-      canvas.hidden = false;
-      renderer.draw(time);
+    if (surfaceNeedsResize || lastPaint === undefined || now - lastPaint >= 1000 / 34) {
+      // A resize clears the canvas. Redraw in this callback before compositing.
+      if (surfaceNeedsResize && !resizeSurface()) return;
+      surfaceNeedsResize = false;
+      if (lastPaint !== undefined && !reducedMotion.matches) idleTime += Math.min((now - lastPaint) / 1000, .05);
+      canvas.hidden = !renderer.draw(time, idleTime);
       lastPaint = now;
     }
     requestFrame();
@@ -271,15 +282,15 @@
     if (page.hidden || document.hidden) {
       cancelAnimationFrame(frame);
       frame = 0;
+      lastPaint = undefined;
       waves.length = 0;
       lastPointer = undefined;
-      canvas.hidden = true;
       return;
     }
     if (!image.naturalWidth) return;
     if (!renderer) renderer = createRefraction() || createRippleOverlay();
     if (!renderer) return;
-    resizeSurface();
+    surfaceNeedsResize = true;
     requestFrame();
   }
 

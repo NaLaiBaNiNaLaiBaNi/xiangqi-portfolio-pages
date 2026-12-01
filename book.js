@@ -68,6 +68,109 @@ reader.addEventListener('pointermove', (event) => {
 main.classList.add('folio');stage.append(main);
 
 const resumeTrigger = document.querySelector('.resume-trigger');
+
+const detailPages = new Map([...main.querySelectorAll('[data-book-detail]')].map(link => [link.dataset.bookDetail, link]));
+const detailDialog = document.createElement('dialog');
+detailDialog.className = 'reader-detail';
+detailDialog.setAttribute('aria-label', '作品集详情');
+detailDialog.innerHTML = `
+  <div class="reader-detail-bar">
+    <button type="button" class="reader-detail-back" autofocus>返回作品集</button>
+    <button type="button" class="reader-music-toggle reader-detail-music-toggle" aria-label="背景音乐《Magic Waltz》" aria-pressed="false" aria-controls="record-track" title="播放《Magic Waltz》">
+      <span class="reader-music-toggle-note" aria-hidden="true">♪</span><span class="reader-music-label">播放</span>
+    </button>
+  </div>
+`;
+reader.append(detailDialog);
+
+const portfolioHome = new URL('./', location.href);
+const portfolioIndex = new URL('index.html', portfolioHome);
+let detailFrame;
+let visibleDetail;
+let closingDetail = false;
+
+function isPlainClick(event) {
+  return !event.defaultPrevented && event.button === 0
+    && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+}
+
+function closeDetail() {
+  if (!detailDialog.open || closingDetail) return;
+  if (history.state?.bookDetail === visibleDetail) {
+    closingDetail = true;
+    history.back();
+  } else {
+    const url = new URL(location.href);
+    url.searchParams.delete('detail');
+    history.replaceState(history.state, '', url);
+    syncDetail();
+  }
+}
+
+function syncDetail() {
+  closingDetail = false;
+  const key = new URL(location.href).searchParams.get('detail');
+  const link = detailPages.get(key);
+  if (!link) {
+    detailFrame?.remove();
+    detailFrame = undefined;
+    visibleDetail = undefined;
+    if (detailDialog.open) detailDialog.close();
+    return;
+  }
+  if (visibleDetail === key) return;
+  detailFrame?.remove();
+  const frame = document.createElement('iframe');
+  frame.title = link.dataset.detailTitle;
+  frame.src = link.href;
+  frame.addEventListener('load', () => {
+    const detailDocument = frame.contentDocument;
+    if (!detailDocument) return;
+    detailDocument.addEventListener('click', event => {
+      const anchor = event.target.closest('a[href]');
+      if (!isPlainClick(event) || !anchor || anchor.target || anchor.hasAttribute('download')) return;
+      const destination = new URL(anchor.href);
+      if (destination.origin !== portfolioHome.origin) return;
+      const toPortfolio = destination.pathname === portfolioHome.pathname || destination.pathname === portfolioIndex.pathname;
+      if (toPortfolio && ids.includes(destination.hash.slice(1))) {
+        event.preventDefault();
+        closeDetail();
+      } else if (anchor.getAttribute('href').startsWith('#')) {
+        // Keep section jumps inside the detail page out of the book's history.
+        event.preventDefault();
+        detailDocument.defaultView.location.replace(anchor.href);
+      }
+    });
+    detailDocument.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !event.defaultPrevented && !detailDocument.querySelector('dialog[open]')) closeDetail();
+    });
+  });
+  detailFrame = frame;
+  visibleDetail = key;
+  detailDialog.append(frame);
+  if (!detailDialog.open) detailDialog.showModal();
+}
+
+function openDetail(link) {
+  const key = link.dataset.bookDetail;
+  const url = new URL(location.href);
+  url.searchParams.set('detail', key);
+  history.pushState({bookDetail:key}, '', url);
+  syncDetail();
+}
+
+detailDialog.querySelector('.reader-detail-back').addEventListener('click', closeDetail);
+detailDialog.addEventListener('cancel', event => {
+  event.preventDefault();
+  closeDetail();
+});
+main.addEventListener('click', event => {
+  const link = event.target.closest('[data-book-detail]');
+  if (!link || link === resumeTrigger || !isPlainClick(event)) return;
+  event.preventDefault();
+  openDetail(link);
+});
+
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const resumeHitArea = resumeTrigger.parentElement;
 
@@ -86,7 +189,7 @@ resumeHitArea.addEventListener('pointerleave', () => {
 
 let resumeOpening = false;
 resumeTrigger.addEventListener('click', async event => {
-  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  if (!isPlainClick(event)) return;
   event.preventDefault();
   if (resumeOpening) return;
 
@@ -107,9 +210,9 @@ resumeTrigger.addEventListener('click', async event => {
     );
     await rebound.finished.catch(() => {});
   }
-  window.location.assign(resumeTrigger.href);
+  openDetail(resumeTrigger);
+  resumeOpening = false;
 });
-window.addEventListener('pageshow', () => { resumeOpening = false });
 
 names.forEach((name,i)=>select.add(new Option(name,i)));
 pages.forEach((page,i)=>page.id=ids[i+1]);
@@ -160,5 +263,7 @@ main.addEventListener('click', event => {
   go(current + (x < bounds.left + bounds.width / 2 ? -1 : 1));
 });
 
-document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea')||e.altKey||e.ctrlKey||e.metaKey)return;if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();go(current+(e.key==='ArrowRight'?1:-1))}});
+document.addEventListener('keydown',e=>{if(detailDialog.open||e.target.matches('input,select,textarea')||e.altKey||e.ctrlKey||e.metaKey)return;if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();go(current+(e.key==='ArrowRight'?1:-1))}});
 let start;stage.addEventListener('touchstart',e=>{start=e.touches.length===1&&!e.target.closest('input,select,button,a,summary,.creation-model-canvas,.research-paper-pages,.shoot-experience')?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});stage.addEventListener('touchend',e=>{if(!start)return;const dx=e.changedTouches[0].clientX-start[0],dy=e.changedTouches[0].clientY-start[1];if(Math.abs(dx)>55&&Math.abs(dx)>1.6*Math.abs(dy))go(current+(dx<0?1:-1));start=null},{passive:true});show(fromHash(),false);
+addEventListener('popstate', syncDetail);
+syncDetail();

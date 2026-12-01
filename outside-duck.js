@@ -30,7 +30,7 @@
   let height = 0;
   let frame = 0;
   let lastStep;
-  let startTime;
+  let motionTime = 0;
   let press;
   let drag;
   let suppressClick = false;
@@ -97,9 +97,8 @@
     if (motion.matches) {
       if (held) Object.assign(position,drag.target);
     } else {
-      const age = time-startTime;
-      const targetX = held ? drag.target.x : rest.x+.027*Math.sin(age*.66+phase)+.014*Math.sin(age*1.19+phase*.6);
-      const targetY = held ? drag.target.y : rest.y+.018*Math.sin(age*.85+phase)+.012*Math.sin(age*1.38+phase*.8);
+      const targetX = held ? drag.target.x : rest.x+.027*Math.sin(motionTime*.66+phase)+.014*Math.sin(motionTime*1.19+phase*.6);
+      const targetY = held ? drag.target.y : rest.y+.018*Math.sin(motionTime*.85+phase)+.012*Math.sin(motionTime*1.38+phase*.8);
       if (!held) applyRipples(duck,time);
       const spring = held ? 58 : 17;
       const damping = Math.exp(-(held ? 10.5 : 4.1)*elapsed);
@@ -268,7 +267,6 @@
       if (generation !== duck.contextGeneration || gl.isContextLost()) return;
       duck.renderer = createRenderer(gl,appearance,duck.style.zoom);
       if (!duck.renderer) return;
-      resizeCanvas(duck);
       requestFrame();
     } catch {
       duck.appearance = undefined;
@@ -384,11 +382,13 @@
     gl.clearColor(0,0,0,0);
 
     return (angle,lean,pitch,lift) => {
+      if (gl.isContextLost()) return false;
       gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.uniform3f(orientation,angle,lean,pitch);
       gl.uniform1f(floating,lift);
       gl.drawElements(gl.TRIANGLES,mesh.indices.length,gl.UNSIGNED_SHORT,0);
+      return true;
     };
   }
 
@@ -400,9 +400,11 @@
     const lean = calm ? 0 : tilt+.06*velocity.x+.032*Math.sin(age*1.48+phase);
     const pitch = calm ? .69 : .69+.044*Math.sin(age*1.21+phase);
     if (!duck.renderer) return;
+    // Resizing clears the WebGL buffer. Paint before the browser can composite it.
+    resizeCanvas(duck);
     // The exported meshes face +X. Turn them toward the camera (+Z).
-    duck.renderer(-Math.PI/2+style.heading+angle,lean,pitch,calm ? 0 : lift*.48+.008*Math.sin(age*1.61+phase));
-    if (!element.classList.contains('has-duck-model')) element.classList.add('has-duck-model');
+    const painted = duck.renderer(-Math.PI/2+style.heading+angle,lean,pitch,calm ? 0 : lift*.48+.008*Math.sin(age*1.61+phase));
+    if (painted && !element.classList.contains('has-duck-model')) element.classList.add('has-duck-model');
   }
 
   function render(now) {
@@ -410,22 +412,22 @@
     if (section.hidden || document.hidden || !height || !width) return;
     const time = now/1000;
     if (lastStep === undefined || time-lastStep >= 1/36 || motion.matches) {
-      startTime ??= time;
-      const elapsed = Math.min(time-(lastStep ?? time-1/36),.05);
+      const elapsed = lastStep === undefined ? 1/36 : Math.min(time-lastStep,.05);
       lastStep = time;
+      if (!motion.matches) motionTime += elapsed;
       for (const duck of ducks) moveDuck(duck,time,elapsed);
       if (!motion.matches || drag) separateDucks();
-      for (const duck of ducks) updatePose(duck,time-startTime);
+      for (const duck of ducks) updatePose(duck,motionTime);
     }
     if (!motion.matches) requestFrame();
   }
 
   function sync() {
-    cancelAnimationFrame(frame);
-    frame = 0;
-    lastStep = undefined;
     if (section.hidden || document.hidden) {
       releaseDrag();
+      cancelAnimationFrame(frame);
+      frame = 0;
+      lastStep = undefined;
       for (const duck of ducks) duck.ripples.length = 0;
       return;
     }
@@ -433,7 +435,6 @@
     if (!width || !height) return;
     for (const duck of ducks) {
       if (!duck.attempted) void initializeRenderer(duck);
-      if (duck.renderer) resizeCanvas(duck);
     }
     requestFrame();
   }

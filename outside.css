@@ -132,6 +132,7 @@
   height:100%;
   pointer-events:none;
 }
+.outside-pool canvas[hidden] {display:none}
 .outside-pool-water {object-fit:cover}
 .outside-pool-duck {
   position:absolute;

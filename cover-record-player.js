@@ -6,7 +6,8 @@
   const volume = document.querySelector('.reader-music-volume');
   const volumeControl = volume.parentElement;
   const musicToggle = document.querySelector('.reader-music-toggle');
-  const musicLabel = musicToggle.querySelector('.reader-music-label');
+  const detailToggle = document.querySelector('.reader-detail-music-toggle');
+  const musicToggles = [musicToggle, detailToggle].filter(Boolean);
   const musicActions = musicToggle.parentElement;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const playingSpeed = 200; // 33 1/3 rpm in degrees per second.
@@ -92,7 +93,7 @@
     playing = active;
     if (reducedMotion.matches) speed = playing ? playingSpeed : 0;
     const title = playing ? '暂停《Magic Waltz》' : '播放《Magic Waltz》';
-    for (const control of [player, musicToggle]) {
+    for (const control of [player, ...musicToggles]) {
       control.setAttribute('aria-pressed', String(playing));
       control.title = title;
     }
@@ -107,7 +108,9 @@
 
   function syncMusicToggle() {
     musicToggle.hidden = !player.hidden && !needsMusicControl;
-    musicLabel.textContent = playing ? '暂停' : needsMusicControl ? '播放音乐' : '播放';
+    for (const toggle of musicToggles) {
+      toggle.querySelector('.reader-music-label').textContent = playing ? '暂停' : needsMusicControl ? '播放音乐' : '播放';
+    }
   }
 
   function playTrack() {
@@ -115,7 +118,7 @@
       if (error.name === 'AbortError' || !track.paused) return;
       needsMusicControl = true;
       const hint = error.name === 'NotAllowedError' ? '点击播放《Magic Waltz》' : '音乐暂时无法播放，点击重试';
-      player.title = musicToggle.title = hint;
+      for (const control of [player, ...musicToggles]) control.title = hint;
       syncMusicToggle();
     });
   }
@@ -142,7 +145,7 @@
   }
 
   player.addEventListener('click', toggleTrack);
-  musicToggle.addEventListener('click', toggleTrack);
+  for (const toggle of musicToggles) toggle.addEventListener('click', toggleTrack);
   track.addEventListener('playing', () => {
     removeAutoplayRetry();
     const focusCoverControl = !player.hidden && document.activeElement === musicToggle;
