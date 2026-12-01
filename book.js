@@ -23,8 +23,8 @@ reader.innerHTML=`
   <div class="stage">
     <button class="cover" aria-label="翻开叶香琪的作品集《我与世界的接口》">
       <span class="window" aria-hidden="true">
-        <img src="cover-resting.webp" alt="" width="720" height="960">
-        <img class="portrait-greeting" src="cover-greeting.webp" alt="" width="720" height="960">
+        <img data-cover-src="cover-resting.webp" decoding="async" fetchpriority="high" alt="" width="720" height="960">
+        <img class="portrait-greeting" data-cover-src="cover-greeting.webp" decoding="async" alt="" width="720" height="960">
       </span>
       <strong class="cover-title">我与世界的接口</strong>
       <span class="byline">叶香琪 · Xiangqi Ye</span>
@@ -32,9 +32,9 @@ reader.innerHTML=`
     </button>
     <button class="cover-record-player" type="button" aria-label="《Magic Waltz》播放开关" aria-pressed="false" aria-controls="record-track" title="播放《Magic Waltz》" hidden>
       <span class="record-player-body" aria-hidden="true">
-        <img class="record-player-case" src="record-player-case.webp" width="587" height="660" alt="">
+        <img class="record-player-case" data-cover-src="record-player-case.webp" decoding="async" width="587" height="660" alt="">
         <span class="record-player-disc">
-          <img class="record-player-disc-image" src="record-player-vinyl.webp" width="512" height="512" alt="">
+          <img class="record-player-disc-image" data-cover-src="record-player-vinyl.webp" decoding="async" width="512" height="512" alt="">
         </span>
         <span class="record-player-spindle"></span>
         <span class="record-player-arm"></span>
@@ -44,10 +44,55 @@ reader.innerHTML=`
     </button>
   </div>
   <div class="controls"><button class="prev">上一页</button><output aria-live="polite"></output><button class="next">下一页</button></div>
-  <audio id="record-track" src="magic-waltz.m4a" loop preload="auto" hidden></audio>
+  <audio id="record-track" src="magic-waltz.m4a" loop preload="none" hidden></audio>
 `;
 const stage=reader.querySelector('.stage'),cover=reader.querySelector('.cover'),select=reader.querySelector('select'),prev=reader.querySelector('.prev'),next=reader.querySelector('.next'),out=reader.querySelector('output');
 const recordPlayer=stage.querySelector('.cover-record-player');
+
+const chapterScripts = {
+  "top": [
+    "tunnel-photos.js?v=tunnel-thumbnails",
+    "tunnel-renderer.js?v=layered-photo-textures",
+    "tunnel.js?v=layered-photo-textures"
+  ],
+  "work": [
+    "relief-orbit.js?v=orchid-export-model",
+    "work-stats.js?v=2"
+  ],
+  "feedback": [
+    "work-stats.js?v=2",
+    "feedback-cat.js?v=resting-pitch"
+  ],
+  "photography": [
+    "photography-camera.js?v=guide",
+    "photography.js?v=quick-steps"
+  ],
+  "practice": [
+    "research-flight.js?v=tail-spin"
+  ],
+  "about": [
+    "outside-pool.js?v=pool-first-paint",
+    "outside-duck.js?v=pool-first-paint"
+  ]
+};
+const startedScripts = new Set();
+function activateChapter(index) {
+  if (index === 0) {
+    for (const image of stage.querySelectorAll("[data-cover-src]")) {
+      image.src = image.dataset.coverSrc;
+      image.removeAttribute("data-cover-src");
+    }
+  }
+  for (const source of chapterScripts[ids[index]] ?? []) {
+    if (startedScripts.has(source)) continue;
+    startedScripts.add(source);
+    const script = document.createElement("script");
+    script.async = false;
+    script.src = source;
+    document.body.append(script);
+  }
+}
+
 window.setTimeout(() => reader.classList.add('lamp-lit'), 1000);
 reader.addEventListener('pointermove', (event) => {
   if (event.pointerType !== 'mouse' || cover.hidden) return;
@@ -116,6 +161,7 @@ function syncDetail() {
     detailFrame = undefined;
     visibleDetail = undefined;
     if (detailDialog.open) detailDialog.close();
+    main.removeAttribute('data-detail-open');
     return;
   }
   if (visibleDetail === key) return;
@@ -147,6 +193,7 @@ function syncDetail() {
   });
   detailFrame = frame;
   visibleDetail = key;
+  main.setAttribute('data-detail-open', '');
   detailDialog.append(frame);
   if (!detailDialog.open) detailDialog.showModal();
 }
@@ -221,8 +268,8 @@ let current=-1;
 function show(n,animate=true){if(n===current||n<0||n>=names.length)return;
 const old=current;
 main.toggleAttribute('data-from-photography', ids[old] === 'photography');
-current=n;stage.querySelector('.turn-leaf')?.remove();cover.hidden=n!==0;recordPlayer.hidden=cover.hidden;main.hidden=n===0;pages.forEach((p,i)=>{p.hidden=i+1!==n;if(!p.hidden)p.scrollTop=0});
-select.value=n;prev.disabled=n===0;next.textContent=n===lastPage?'回到首页':n?'下一页':'翻开';out.textContent=n?String(n).padStart(2,'0')+' / '+pageTotal+'　'+names[n]:'封面';if(animate&&old>=0&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const leaf=document.createElement('div');leaf.className='turn-leaf'+(n<old?' back':'');stage.append(leaf);const deg=n<old?174:-174;leaf.animate([{transform:'rotateY(0deg)',opacity:.96},{transform:'rotateY('+deg+'deg)',opacity:0}],{duration:560,easing:'cubic-bezier(.24,.65,.3,1)'}).onfinish=()=>leaf.remove()}}
+current=n;stage.querySelector('.turn-leaf')?.remove();cover.hidden=n!==0;recordPlayer.hidden=cover.hidden;pages.forEach((p,i)=>{p.hidden=i+1!==n});main.hidden=n===0;if(n)pages[n-1].scrollTop=0;
+activateChapter(n);select.value=n;prev.disabled=n===0;next.textContent=n===lastPage?'回到首页':n?'下一页':'翻开';out.textContent=n?String(n).padStart(2,'0')+' / '+pageTotal+'　'+names[n]:'封面';if(animate&&old>=0&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const leaf=document.createElement('div');leaf.className='turn-leaf'+(n<old?' back':'');stage.append(leaf);const deg=n<old?174:-174;leaf.animate([{transform:'rotateY(0deg)',opacity:.96},{transform:'rotateY('+deg+'deg)',opacity:0}],{duration:560,easing:'cubic-bezier(.24,.65,.3,1)'}).onfinish=()=>leaf.remove()}}
 function go(n){if(n<0||n>=names.length||n===current)return;history.pushState(null,'','#'+ids[n]);show(n)}
 cover.onclick=()=>go(1);prev.onclick=()=>go(current-1);next.onclick=()=>go(current===lastPage?0:current+1);select.onchange=()=>go(Number(select.value));addEventListener('hashchange',()=>show(fromHash()));addEventListener('popstate',()=>show(fromHash()));
 main.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a){const i=ids.indexOf(a.hash.slice(1));if(i>=0){e.preventDefault();go(i)}}});

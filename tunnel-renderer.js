@@ -106,7 +106,9 @@ function createTunnelRenderer(track, textureReady, contextLost) {
       gl.clear(gl.COLOR_BUFFER_BIT);
       for (const card of cards) {
         card.drawn = false;
-        const texture = getTexture(card.photo.thumb);
+        const { thumb, thumbSmall } = card.photo;
+        const detailed = !thumbSmall || card.projectedSize >= 80 ? getTexture(thumb) : textures.get(thumb);
+        const texture = detailed || getTexture(thumbSmall || thumb);
         if (!texture) continue;
         gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.uniformMatrix3fv(projectionUniform, false, card.projection);

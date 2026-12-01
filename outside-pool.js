@@ -5,6 +5,8 @@
 
   const waterButton = pool.querySelector('[data-pool-water-button]');
   const image = waterButton.querySelector('img');
+  const book = page.closest('main');
+  const isActive = () => !page.hidden && !document.hidden && !book.hasAttribute('data-detail-open');
   let canvas = waterButton.querySelector('canvas');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const waveLimit = 8;
@@ -237,7 +239,7 @@
   function resizeSurface() {
     const bounds = pool.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return;
-    const ratio = Math.min(devicePixelRatio || 1, 1.5);
+    const ratio = Math.min(devicePixelRatio || 1, 1.1, Math.sqrt(220000 / (bounds.width * bounds.height)));
     const width = Math.round(bounds.width * ratio);
     const height = Math.round(bounds.height * ratio);
     const viewAspect = bounds.width / bounds.height;
@@ -257,7 +259,7 @@
 
   function paint(now) {
     frame = 0;
-    if (page.hidden || document.hidden || !renderer) return;
+    if (!isActive() || !renderer) return;
     const time = now / 1000;
     const lifetime = reducedMotion.matches ? .32 : 2.25;
     while (waves.length && time - waves[0].start > lifetime) waves.shift();
@@ -267,11 +269,12 @@
       lastPaint = undefined;
       return;
     }
-    if (surfaceNeedsResize || lastPaint === undefined || now - lastPaint >= 1000 / 34) {
+    const frameInterval = 1000 / (waves.length ? 30 : 20);
+    if (surfaceNeedsResize || lastPaint === undefined || now - lastPaint >= frameInterval) {
       // A resize clears the canvas. Redraw in this callback before compositing.
       if (surfaceNeedsResize && !resizeSurface()) return;
       surfaceNeedsResize = false;
-      if (lastPaint !== undefined && !reducedMotion.matches) idleTime += Math.min((now - lastPaint) / 1000, .05);
+      if (lastPaint !== undefined && !reducedMotion.matches) idleTime += Math.min((now - lastPaint) / 1000, .075);
       canvas.hidden = !renderer.draw(time, idleTime);
       lastPaint = now;
     }
@@ -279,7 +282,7 @@
   }
 
   function sync() {
-    if (page.hidden || document.hidden) {
+    if (!isActive()) {
       cancelAnimationFrame(frame);
       frame = 0;
       lastPaint = undefined;
@@ -335,6 +338,8 @@
   reducedMotion.addEventListener('change', sync);
   document.addEventListener('visibilitychange', sync);
   new ResizeObserver(sync).observe(pool);
-  new MutationObserver(sync).observe(page, {attributes:true,attributeFilter:['hidden']});
+  const stateObserver = new MutationObserver(sync);
+  stateObserver.observe(page, {attributes:true,attributeFilter:['hidden']});
+  stateObserver.observe(book, {attributes:true,attributeFilter:['data-detail-open']});
   sync();
 })();

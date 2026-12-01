@@ -4,6 +4,8 @@
   if (!pool) return;
 
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const book = section.closest('main');
+  const isActive = () => !section.hidden && !document.hidden && !book.hasAttribute('data-detail-open');
   const styles = {
     goggles:{mesh:'outside-duck-mesh.bin',texture:'outside-duck-albedo.webp',heading:-.24},
     tie:{mesh:'outside-duck-tie-mesh.bin',texture:'outside-duck-tie-albedo.webp',heading:.35},
@@ -34,6 +36,9 @@
   let press;
   let drag;
   let suppressClick = false;
+  let modelTimer = 0;
+  let loadingModel = false;
+  let startedModels = false;
 
   function clamp(value,min,max) {
     return Math.max(min,Math.min(max,value));
@@ -220,7 +225,7 @@
   });
 
   async function loadMesh(url) {
-    const response = await fetch(url);
+    const response = await fetch(url, {priority:'low'});
     if (!response.ok) throw new Error('Duck model could not be loaded');
     const data = await response.arrayBuffer();
     const header = new DataView(data);
@@ -245,13 +250,14 @@
       }));
     }
     const image = new Image();
+    image.fetchPriority = 'low';
     image.src = texture;
     const [geometry] = await Promise.all([meshes.get(mesh),image.decode()]);
     return {...geometry,texture:image};
   }
 
   function resizeCanvas(duck) {
-    const size = Math.round(duck.element.clientWidth*Math.min(devicePixelRatio || 1,2));
+    const size = Math.round(duck.element.clientWidth*Math.min(devicePixelRatio || 1,1.5));
     const {canvas} = duck;
     if (size && (canvas.width !== size || canvas.height !== size)) canvas.width = canvas.height = size;
   }
@@ -264,7 +270,12 @@
       if (!gl) return;
       duck.appearance ??= loadAppearance(duck.style);
       const appearance = await duck.appearance;
-      if (generation !== duck.contextGeneration || gl.isContextLost()) return;
+      if (generation !== duck.contextGeneration) return;
+      if (!isActive()) {
+        duck.attempted = false;
+        return;
+      }
+      if (gl.isContextLost()) return;
       duck.renderer = createRenderer(gl,appearance,duck.style.zoom);
       if (!duck.renderer) return;
       requestFrame();
@@ -273,6 +284,22 @@
     }
   }
 
+
+  function scheduleModel() {
+    if (!isActive() || loadingModel || modelTimer) return;
+    const next = ducks.find(duck => !duck.attempted);
+    if (!next) return;
+    // Give the previews priority and keep only one mesh and texture pair in flight.
+    modelTimer = window.setTimeout(async () => {
+      modelTimer = 0;
+      if (!isActive()) return;
+      startedModels = true;
+      loadingModel = true;
+      await initializeRenderer(next);
+      loadingModel = false;
+      scheduleModel();
+    }, startedModels ? 90 : 600);
+  }
 
   function createRenderer(gl,mesh,zoom = 1.6) {
     const vertexSource = `
@@ -409,9 +436,10 @@
 
   function render(now) {
     frame = 0;
-    if (section.hidden || document.hidden || !height || !width) return;
+    if (!isActive() || !height || !width) return;
     const time = now/1000;
-    if (lastStep === undefined || time-lastStep >= 1/36 || motion.matches) {
+    const interval = 1 / (drag ? 36 : 24);
+    if (lastStep === undefined || time-lastStep >= interval || motion.matches) {
       const elapsed = lastStep === undefined ? 1/36 : Math.min(time-lastStep,.05);
       lastStep = time;
       if (!motion.matches) motionTime += elapsed;
@@ -423,7 +451,9 @@
   }
 
   function sync() {
-    if (section.hidden || document.hidden) {
+    if (!isActive()) {
+      clearTimeout(modelTimer);
+      modelTimer = 0;
       releaseDrag();
       cancelAnimationFrame(frame);
       frame = 0;
@@ -433,10 +463,8 @@
     }
     measurePool();
     if (!width || !height) return;
-    for (const duck of ducks) {
-      if (!duck.attempted) void initializeRenderer(duck);
-    }
     requestFrame();
+    scheduleModel();
   }
 
   for (const duck of ducks) {
@@ -448,12 +476,14 @@
     });
     duck.canvas.addEventListener('webglcontextrestored',() => {
       duck.attempted = false;
-      if (!section.hidden && !document.hidden) void initializeRenderer(duck);
+      scheduleModel();
     });
   }
   motion.addEventListener('change',sync);
   document.addEventListener('visibilitychange',sync);
   new ResizeObserver(sync).observe(pool);
-  new MutationObserver(sync).observe(section,{attributes:true,attributeFilter:['hidden']});
+  const stateObserver = new MutationObserver(sync);
+  stateObserver.observe(section,{attributes:true,attributeFilter:['hidden']});
+  stateObserver.observe(book,{attributes:true,attributeFilter:['data-detail-open']});
   sync();
 })();

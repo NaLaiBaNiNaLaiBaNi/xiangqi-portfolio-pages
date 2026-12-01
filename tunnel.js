@@ -2,6 +2,7 @@
   const viewport = document.querySelector('.tunnel-viewport');
   const boundary = viewport.closest('.tunnel-window');
   const spread = viewport.closest('.profile-spread');
+  const book = spread.closest('main');
   const rightPage = viewport.closest('.profile-discover');
   const track = viewport.querySelector('.tunnel-track');
   const toggle = document.querySelector('.tunnel-toggle');
@@ -275,6 +276,7 @@
     const slotHeight = (distanceBetween(a, d) + distanceBetween(b, c)) / 2;
     const scale = Math.min(slotWidth / planeWidth, slotHeight / planeHeight);
     const projectedSize = Math.max(planeWidth, planeHeight) * scale;
+    card.projectedSize = projectedSize;
     if (smallThumbnail) {
       // Remove fine detail before strong minification and blend back to the detailed image as it grows.
       const blend = clamp((projectedSize - 58) / 34);
@@ -362,18 +364,20 @@
     renderer.draw(drawnCards);
   }
 
+  const canPlay = () => playing && visible && !document.hidden && !preview.open && !book.hasAttribute('data-detail-open');
+
   function draw(now) {
     frame = 0;
     if (previousTime) phase += Math.min(now - previousTime, 50) / 29500;
     previousTime = now;
     paint();
-    if (playing && visible && !document.hidden && !preview.open) frame = requestAnimationFrame(draw);
+    if (canPlay()) frame = requestAnimationFrame(draw);
   }
 
   function updatePlayback() {
     toggleLabel.textContent = playing ? '暂停循环' : '播放循环';
-    spread.dataset.galleryMotion = playing && !preview.open && !document.hidden ? 'playing' : 'paused';
-    if (playing && visible && !document.hidden && !preview.open) {
+    spread.dataset.galleryMotion = canPlay() ? 'playing' : 'paused';
+    if (canPlay()) {
       if (!frame) frame = requestAnimationFrame(draw);
       return;
     }
@@ -401,6 +405,7 @@
     updatePlayback();
   }).observe(viewport);
   document.addEventListener('visibilitychange', updatePlayback);
+  new MutationObserver(updatePlayback).observe(book, {attributes:true,attributeFilter:['data-detail-open']});
   motionPreference.addEventListener('change', event => {
     playing = !event.matches;
     updatePlayback();

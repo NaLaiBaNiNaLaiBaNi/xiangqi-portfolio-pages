@@ -168,5 +168,4 @@
   document.addEventListener('keydown', retryAutoplay, true);
   document.addEventListener('touchend', retryAutoplay, {capture:true, passive:true});
   syncMusicToggle();
-  playTrack();
 })();
