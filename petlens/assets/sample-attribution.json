@@ -1,0 +1,144 @@
+[
+  {
+    "file": "Ragdoll.jpg",
+    "label": "Ragdoll",
+    "original_path": "/data/datasets/magic-ml/oxford-iiit-pet/images/Ragdoll_3.jpg",
+    "source": "https://huggingface.co/datasets/pcuenq/oxford-pets",
+    "license": "CC BY-SA 4.0; copyright original owners"
+  },
+  {
+    "file": "Ragdoll_2.jpg",
+    "label": "Ragdoll",
+    "original_path": "/data/datasets/magic-ml/oxford-iiit-pet/images/Ragdoll_235.jpg",
+    "source": "https://huggingface.co/datasets/pcuenq/oxford-pets",
+    "license": "CC BY-SA 4.0; copyright original owners"
+  },
+  {
+    "file": "Ragdoll_3.jpg",
+    "label": "Ragdoll",
+    "original_path": "/data/datasets/magic-ml/oxford-iiit-pet/images/Ragdoll_63.jpg",
+    "source": "https://huggingface.co/datasets/pcuenq/oxford-pets",
+    "license": "CC BY-SA 4.0; copyright original owners"
+  },
+  {
+    "file": "British_Shorthair.jpg",
+    "label": "British_Shorthair",
+    "original_path": "/data/datasets/magic-ml/oxford-iiit-pet/images/British_Shorthair_130.jpg",
+    "source": "https://huggingface.co/datasets/pcuenq/oxford-pets",
+    "license": "CC BY-SA 4.0; copyright original owners"
+  },
+  {
+    "file": "British_Shorthair_2.jpg",
+    "label": "British_Shorthair",
+    "original_path": "/data/datasets/magic-ml/oxford-iiit-pet/images/British_Shorthair_17.jpg",
+    "source": "https://huggingface.co/datasets/pcuenq/oxford-pets",
+    "license": "CC BY-SA 4.0; copyright original owners"
+  },
+  {
+    "file": "British_Shorthair_3.jpg",
+    "label": "British_Shorthair",
+    "original_path": "/data/datasets/magic-ml/oxford-iiit-pet/images/British_Shorthair_10.jpg",
+    "source": "https://huggingface.co/datasets/pcuenq/oxford-pets",
+    "license": "CC BY-SA 4.0; copyright original owners"
+  },
+  {
+    "file": "samoyed.jpg",
+    "label": "samoyed",
+    "original_path": "/data/datasets/magic-ml/oxford-iiit-pet/images/samoyed_17.jpg",
+    "source": "https://huggingface.co/datasets/pcuenq/oxford-pets",
+    "license": "CC BY-SA 4.0; copyright original owners"
+  },
+  {
+    "file": "samoyed_2.jpg",
+    "label": "samoyed",
+    "original_path": "/data/datasets/magic-ml/oxford-iiit-pet/images/samoyed_163.jpg",
+    "source": "https://huggingface.co/datasets/pcuenq/oxford-pets",
+    "license": "CC BY-SA 4.0; copyright original owners"
+  },
+  {
+    "file": "samoyed_3.jpg",
+    "label": "samoyed",
+    "original_path": "/data/datasets/magic-ml/oxford-iiit-pet/images/samoyed_164.jpg",
+    "source": "https://huggingface.co/datasets/pcuenq/oxford-pets",
+    "license": "CC BY-SA 4.0; copyright original owners"
+  },
+  {
+    "file": "shiba_inu.jpg",
+    "label": "shiba_inu",
+    "original_path": "/data/datasets/magic-ml/oxford-iiit-pet/images/shiba_inu_137.jpg",
+    "source": "https://huggingface.co/datasets/pcuenq/oxford-pets",
+    "license": "CC BY-SA 4.0; copyright original owners"
+  },
+  {
+    "file": "shiba_inu_2.jpg",
+    "label": "shiba_inu",
+    "original_path": "/data/datasets/magic-ml/oxford-iiit-pet/images/shiba_inu_10.jpg",
+    "source": "https://huggingface.co/datasets/pcuenq/oxford-pets",
+    "license": "CC BY-SA 4.0; copyright original owners"
+  },
+  {
+    "file": "shiba_inu_3.jpg",
+    "label": "shiba_inu",
+    "original_path": "/data/datasets/magic-ml/oxford-iiit-pet/images/shiba_inu_130.jpg",
+    "source": "https://huggingface.co/datasets/pcuenq/oxford-pets",
+    "license": "CC BY-SA 4.0; copyright original owners"
+  },
+  {
+    "file": "beagle.jpg",
+    "label": "beagle",
+    "original_path": "/data/datasets/magic-ml/oxford-iiit-pet/images/beagle_110.jpg",
+    "source": "https://huggingface.co/datasets/pcuenq/oxford-pets",
+    "license": "CC BY-SA 4.0; copyright original owners"
+  },
+  {
+    "file": "beagle_2.jpg",
+    "label": "beagle",
+    "original_path": "/data/datasets/magic-ml/oxford-iiit-pet/images/beagle_3.jpg",
+    "source": "https://huggingface.co/datasets/pcuenq/oxford-pets",
+    "license": "CC BY-SA 4.0; copyright original owners"
+  },
+  {
+    "file": "beagle_3.jpg",
+    "label": "beagle",
+    "original_path": "/data/datasets/magic-ml/oxford-iiit-pet/images/beagle_96.jpg",
+    "source": "https://huggingface.co/datasets/pcuenq/oxford-pets",
+    "license": "CC BY-SA 4.0; copyright original owners"
+  },
+  {
+    "file": "Persian.jpg",
+    "label": "Persian",
+    "original_path": "/data/datasets/magic-ml/oxford-iiit-pet/images/Persian_268.jpg",
+    "source": "https://huggingface.co/datasets/pcuenq/oxford-pets",
+    "license": "CC BY-SA 4.0; copyright original owners"
+  },
+  {
+    "file": "Persian_2.jpg",
+    "label": "Persian",
+    "original_path": "/data/datasets/magic-ml/oxford-iiit-pet/images/Persian_103.jpg",
+    "source": "https://huggingface.co/datasets/pcuenq/oxford-pets",
+    "license": "CC BY-SA 4.0; copyright original owners"
+  },
+  {
+    "file": "Persian_3.jpg",
+    "label": "Persian",
+    "original_path": "/data/datasets/magic-ml/oxford-iiit-pet/images/Persian_22.jpg",
+    "source": "https://huggingface.co/datasets/pcuenq/oxford-pets",
+    "license": "CC BY-SA 4.0; copyright original owners"
+  },
+  {
+    "file": "multi-pets.jpg",
+    "label": "two cats; breed unknown",
+    "original_path": "COCO val2017/000000039769.jpg",
+    "source": "http://images.cocodataset.org/val2017/000000039769.jpg",
+    "license": "COCO image; copyright original photographer; see COCO image licensing",
+    "usage": "Natural multi-pet functional check only, not training or breed accuracy benchmark"
+  },
+  {
+    "file": "Ragdoll_observe.jpg",
+    "label": "Ragdoll",
+    "original_path": "Oxford-IIIT Pet/images/Ragdoll_7.jpg",
+    "source": "https://www.robots.ox.ac.uk/~vgg/data/pets/",
+    "license": "Oxford-IIIT Pet research dataset; copyright original image owners; observe original website terms.",
+    "usage": "Labelled educational observation challenge; not training or a new model benchmark."
+  }
+]

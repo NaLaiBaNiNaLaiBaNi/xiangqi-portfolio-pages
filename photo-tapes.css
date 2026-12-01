@@ -1,0 +1,23 @@
+:is(.tunnel-preview-tape,.story-photo)[data-style="wheat"] {
+  --tape-color:#bd9e5da6;
+  --tape-angle:-7deg;
+  --tape-shape:polygon(0 2%,98% 0,100% 94%,1% 100%);
+}
+
+:is(.tunnel-preview-tape,.story-photo)[data-style="sage"] {
+  --tape-color:#849471a8;
+  --tape-angle:5deg;
+  --tape-shape:polygon(2% 4%,98% 0,96% 19%,100% 34%,97% 54%,100% 73%,98% 96%,1% 100%,3% 78%,0 61%,3% 43%,0 25%);
+}
+
+:is(.tunnel-preview-tape,.story-photo)[data-style="rose"] {
+  --tape-color:#ba8379ad;
+  --tape-angle:-4deg;
+  --tape-shape:polygon(6% 1%,100% 3%,95% 100%,0 95%);
+}
+
+:is(.tunnel-preview-tape,.story-photo)[data-style="blue"] {
+  --tape-color:#748d9aa6;
+  --tape-angle:4deg;
+  --tape-shape:polygon(0 0,96% 4%,100% 25%,97% 45%,100% 64%,95% 98%,3% 100%,1% 71%,4% 50%);
+}

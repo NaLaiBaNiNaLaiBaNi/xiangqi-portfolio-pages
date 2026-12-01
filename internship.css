@@ -1,0 +1,114 @@
+.folio #internship {
+  display:grid;
+  grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
+  align-items:safe center;
+  gap:clamp(24px,4.2vw,52px);
+  padding:clamp(20px,3.6vh,38px) clamp(24px,4vw,52px);
+  background:radial-gradient(ellipse at 94% 9%,#eee9ee,transparent 63%),#faf8f1;
+}
+.internship-intro,.internship-demo {min-width:0}
+.internship-intro small {
+  display:block;
+  color:#63517b;
+  font-size:clamp(.61rem,1.1vw,.73rem);
+}
+.folio .internship-intro h2 {
+  margin:12px 0 16px;
+  color:#322740;
+  font-size:clamp(30px,4.35vw,52px);
+  line-height:1.06;
+  letter-spacing:-.035em;
+}
+.internship-intro h2 span {display:block;margin-top:.12em}
+.internship-role {
+  display:grid;
+  gap:2px;
+  font-size:clamp(.77rem,1.19vw,.9rem);
+  line-height:1.45;
+}
+.internship-role strong {font-weight:650}
+.internship-role span,.internship-summary {color:#5c516c}
+.internship-summary {
+  margin-top:11px;
+  font-size:clamp(.8rem,1.23vw,.93rem);
+  line-height:1.6;
+}
+.internship-contributions {
+  margin:clamp(15px,2.4vh,24px) 0 0;
+  border-block:1px solid #e3dbe6;
+}
+.internship-contributions > div {
+  display:grid;
+  grid-template-columns:6.4em minmax(0,1fr);
+  align-items:baseline;
+  gap:10px;
+  padding:clamp(7px,1.25vh,12px) 0;
+  font-size:clamp(.75rem,1.17vw,.86rem);
+  line-height:1.55;
+}
+.internship-contributions > div + div {border-top:1px solid #e3dbe6}
+.internship-contributions dt {color:#654d79;font-weight:650}
+.internship-contributions dd {margin:0;color:#4c4255}
+.internship-demo {
+  display:grid;
+  overflow:hidden;
+  border:1px solid #ddd6e2;
+  border-radius:14px;
+  background:#fffcf6;
+  box-shadow:0 14px 34px #36284313;
+}
+.internship-image-frame {
+  display:grid;
+  place-items:center;
+  padding:clamp(18px,3.6vw,42px) clamp(14px,3vw,34px);
+  background:radial-gradient(ellipse at 17% 0%,#f9f2fa,transparent 72%),#e8dfee;
+}
+.internship-demo img {
+  display:block;
+  width:100%;
+  max-width:408px;
+  height:auto;
+  border:1px solid #d3c9dc;
+  border-radius:7px;
+  background:#fff;
+  box-shadow:0 8px 18px #48395a24;
+}
+.internship-demo figcaption {
+  padding:clamp(13px,1.9vw,20px) clamp(17px,2.55vw,28px);
+  border-top:1px solid #e2dbe5;
+}
+.internship-demo strong {
+  display:block;
+  margin-bottom:4px;
+  color:#42354e;
+  font-size:clamp(.94rem,1.55vw,1.16rem);
+}
+.internship-demo figcaption p {
+  color:#5c516c;
+  font-size:clamp(.77rem,1.24vw,.89rem);
+  line-height:1.55;
+}
+@media(min-width:761px) and (max-width:950px),
+       (min-width:761px) and (max-height:720px) {
+  .folio #internship {padding-block:14px}
+  .folio .internship-intro h2 {
+    margin-block:8px 10px;
+    font-size:clamp(28px,4vw,36px);
+    line-height:1.03;
+  }
+  .internship-summary {margin-top:7px;line-height:1.48}
+  .internship-contributions {margin-top:12px}
+  .internship-contributions > div {padding-block:5px;line-height:1.42}
+  .internship-image-frame {padding-block:22px}
+  .internship-demo figcaption {padding-block:11px}
+}
+@media(max-width:760px) {
+  .folio #internship {
+    grid-template-columns:minmax(0,1fr);
+    align-content:start;
+    gap:22px;
+    padding:24px 20px;
+  }
+  .internship-intro h2 span {display:inline}
+  .internship-image-frame {padding:16px}
+}

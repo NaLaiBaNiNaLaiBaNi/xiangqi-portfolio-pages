@@ -1,0 +1,64 @@
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:#f4e9cd;
+  color:#3d3426;
+  font:16px/1.6 "Microsoft YaHei",system-ui,sans-serif;
+}
+header {
+  position:sticky;
+  top:0;
+  z-index:1;
+  border-bottom:1px solid #b69d72;
+  background:#f4e9cd;
+}
+nav,main {
+  width:min(100% - 32px,820px);
+  margin-inline:auto;
+}
+nav {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px 16px;
+  padding:9px 0;
+}
+nav a {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  color:#2e493a;
+  font-size:14px;
+}
+nav a:focus-visible {
+  outline:2px solid #805835;
+  outline-offset:3px;
+}
+.back-link {text-underline-offset:4px}
+.download-link {
+  padding:0 13px;
+  border-radius:4px;
+  background:#344c3b;
+  color:#fff4d8;
+  text-decoration:none;
+}
+main {padding:32px 0 44px}
+h1 {
+  margin:0;
+  font:500 clamp(26px,5vw,42px)/1.2 "Songti SC",SimSun,serif;
+}
+.resume-details {
+  margin:8px 0 21px;
+  color:#635543;
+  font-size:14px;
+}
+.resume-pages {display:grid;gap:16px}
+.resume-pages img {
+  display:block;
+  width:100%;
+  height:auto;
+  border:1px solid #baa678;
+  background:white;
+  box-shadow:1px 4px 10px #5d442322;
+}

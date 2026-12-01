@@ -1,0 +1,111 @@
+.folio #petlens {
+  display:grid;
+  grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
+  align-items:safe center;
+  align-content:safe center;
+  gap:clamp(22px,4vw,48px);
+  padding:clamp(20px,3.3svh,34px) clamp(22px,4vw,52px);
+  color:#2a3a32;
+  background:radial-gradient(ellipse at 90% 6%,#e1ebe2,transparent 62%),#f7f6ed;
+}
+.petlens-intro {min-width:0}
+.petlens-kicker {
+  color:#515f4c;
+  font-size:clamp(.71rem,1.16vw,.88rem);
+  font-weight:600;
+  letter-spacing:.07em;
+}
+.folio #petlens-title {
+  margin:5px 0 2px;
+  color:#284434;
+  font-size:clamp(34px,4.6vw,61px);
+  line-height:1.15;
+  letter-spacing:-.04em;
+}
+#petlens-title span {font-family:Georgia,serif;font-weight:400}
+.petlens-tagline {
+  margin-top:8px;
+  color:#456049;
+  font:500 clamp(17px,2.1vw,25px)/1.4 "Songti SC",SimSun,serif;
+}
+.petlens-summary,.petlens-role p {
+  color:#424e43;
+  font-size:clamp(.8rem,1.3vw,.94rem);
+  line-height:1.64;
+}
+.petlens-summary {margin-top:12px}
+.petlens-role {
+  margin-top:clamp(14px,2.2svh,23px);
+  padding:11px 0 0 12px;
+  border-top:1px solid #d7ded1;
+  border-left:2px solid #a6b6a0;
+}
+.petlens-role h3 {
+  margin:0 0 4px;
+  color:#335440;
+  font-size:clamp(.9rem,1.4vw,1.07rem);
+}
+.petlens-link {
+  display:inline-flex;
+  align-items:center;
+  min-height:42px;
+  margin-top:clamp(14px,2.5svh,24px);
+  padding:6px 18px;
+  border-radius:999px;
+  background:#335442;
+  color:#fffdf5;
+  font-size:.86rem;
+  font-weight:600;
+}
+.petlens-link:hover {background:#244735}
+.petlens-gallery {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  justify-items:center;
+  gap:clamp(10px,1.8vw,22px);
+  min-width:0;
+  padding:clamp(12px,2vw,25px);
+  border:1px solid #cbd8c9;
+  border-radius:16px;
+  background:linear-gradient(149deg,#f1f3e6,#dbe8dc);
+}
+.petlens-gallery figure {
+  display:grid;
+  align-content:start;
+  justify-items:center;
+  gap:9px;
+  min-width:0;
+}
+.petlens-gallery img {
+  display:block;
+  width:min(100%,178px,calc(43svh * 430 / 932));
+  height:auto;
+  aspect-ratio:430 / 932;
+  border:1px solid #becbbf;
+  border-radius:12px;
+  background:#f7f6ed;
+  box-shadow:0 5px 15px #2f47301a;
+}
+.petlens-gallery figcaption {color:#445748;font-size:.76rem;text-align:center}
+@media(min-width:761px) and (max-width:950px),
+       (min-width:761px) and (max-height:720px) {
+  .folio #petlens {padding-block:16px}
+  .petlens-gallery {padding-block:clamp(12px,1.6vw,18px)}
+}
+@media(max-width:760px) {
+  .folio #petlens {
+    grid-template-columns:minmax(0,1fr);
+    align-content:start;
+  }
+  .petlens-gallery img {width:min(100%,168px)}
+}
+
+#petlens-title .petlens-paw {
+  display:inline-block;
+  width:.8em;
+  height:.8em;
+  margin-inline-end:.26em;
+  border-radius:24%;
+  vertical-align:-.035em;
+  background:url("petlens-home.png") 7.575758% 4.120267% / 1264.705882% auto no-repeat;
+}

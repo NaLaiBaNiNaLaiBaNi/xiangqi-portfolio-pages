@@ -1,0 +1,285 @@
+.duck-detail--paint .duck-detail-spread {
+  position: relative;
+}
+
+.paint-museum-title {
+  z-index: 1;
+  align-self: start;
+  margin: clamp(2.2rem, 4.6vw, 3.45rem) clamp(1.5rem, 4.35vw, 3.5rem) 0 clamp(1.5rem, 3.2vw, 2.55rem);
+  color: #463247;
+  font: 950 clamp(1.75rem, 3.65vw, 2.95rem)/1.24 "Noto Sans CJK SC", "PingFang SC",
+    "Microsoft YaHei UI", "Microsoft YaHei", "Heiti SC", "SimHei", system-ui, sans-serif;
+  font-synthesis: weight;
+  letter-spacing: -.035em;
+  -webkit-text-stroke: .55px currentColor;
+  text-shadow: 0 1px #f8e8c9, 0 2px #ebd5b6, 0 3px #9d71835c, 0 8px 14px #62465c30;
+}
+
+.paint-museum-title span {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.paint-pendant {
+  --pendant-width: clamp(8rem, 16vw, 11rem);
+  --chain-drop: clamp(4.5rem, 8.6vw, 6.15rem);
+  align-self: start;
+  inline-size: min(86%, 17.5rem);
+  margin: 0 0 0 clamp(.4rem, 7%, 2.6rem);
+}
+
+.paint-pendant-hanger {
+  display: grid;
+  justify-items: center;
+  perspective: 720px;
+  transform-origin: 50% 0;
+  animation: paint-pendant-sway 9.6s ease-in-out infinite;
+}
+
+.paint-pendant-chain {
+  display: block;
+  inline-size: calc(var(--pendant-width) * .61);
+  block-size: var(--chain-drop);
+  overflow: visible;
+  fill: none;
+}
+
+.paint-pendant-glass {
+  position: relative;
+  isolation: isolate;
+  inline-size: var(--pendant-width);
+  margin-block-start: -5px;
+  transform-origin: 50.5% 2%;
+  animation: paint-pendant-turn 9.6s ease-in-out infinite;
+}
+
+.paint-pendant-glass img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  filter: drop-shadow(0 6px 7px #3d50643d);
+}
+
+.paint-pendant-glass::after {
+  position: absolute;
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+}
+
+.paint-pendant-glass::after {
+  inset: 0;
+  background: linear-gradient(114deg, transparent 40%, #bdeaf644 47%, #fffaf0b3 50%, #c5e0ff44 53%, transparent 60%)
+    100% 50% / 240% 100% no-repeat;
+  mask: url("./paint-glass-butterfly.webp") center / contain no-repeat;
+  mix-blend-mode: screen;
+  animation: paint-pendant-sheen 9.6s linear infinite;
+}
+
+.paint-artworks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: .8rem;
+  margin: 1rem clamp(.8rem, 5vw, 2rem) 1.25rem;
+}
+
+.paint-artwork {
+  aspect-ratio: var(--art-ratio);
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #9a7d685c;
+  border-radius: 3px;
+  padding: clamp(.2rem, .5vw, .38rem);
+  background: #fff8eb;
+  box-shadow: 0 4px 9px #51334032;
+}
+
+.paint-artwork img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 50% var(--art-focus);
+}
+
+.paint-artwork--sketch {
+  --art-ratio: 182 / 157;
+  --art-focus: 89%;
+}
+
+.paint-artwork--crown {
+  --art-ratio: 203 / 234;
+  --art-focus: 23%;
+}
+
+.paint-artwork--butterfly {
+  --art-ratio: 164 / 162;
+  --art-focus: 54%;
+}
+
+.paint-glass-flowers {
+  display: flex;
+  justify-content: flex-end;
+  align-items: end;
+  gap: clamp(1rem, 2.25vw, 1.75rem);
+  align-self: end;
+  margin-inline-end: clamp(1.2rem, 4.8vw, 3.8rem);
+  margin-block-end: .6rem;
+  padding-inline-start: 1rem;
+  pointer-events: none;
+}
+
+.paint-glass-flower {
+  position: relative;
+  flex: none;
+  margin: 0;
+  transform-origin: var(--root-x) 100%;
+  animation: paint-flower-sway var(--cycle) ease-in-out var(--sway-offset) infinite;
+}
+
+.paint-glass-flower--lilac {
+  --root-x: 50%;
+  --tilt: -5deg;
+  --cycle: 10.6s;
+  --sway-offset: -2.6s;
+  --flower-height: clamp(11.75rem, 22.1vw, 15rem);
+}
+
+.paint-glass-flower--red {
+  --root-x: 22%;
+  --tilt: 6deg;
+  --cycle: 9.4s;
+  --sway-offset: -5.4s;
+  --flower-height: clamp(10rem, 18.8vw, 13.15rem);
+}
+
+.paint-glass-flower img {
+  display: block;
+  inline-size: auto;
+  block-size: var(--flower-height);
+  filter: drop-shadow(0 5px 6px #49345238);
+}
+
+.paint-glint {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: var(--x);
+  inset-block-start: var(--y);
+  inline-size: var(--size, 1.4rem);
+  aspect-ratio: 1;
+  opacity: 0;
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(1px 0 3px #b3e5ffb0) drop-shadow(-1px 1px 2px #ffd8989e);
+  pointer-events: none;
+  animation: paint-glass-glint var(--cycle, 9.6s) linear var(--phase) infinite;
+}
+
+.paint-glint::before {
+  position: absolute;
+  content: "";
+  inset: 0;
+  background: #fffdf3;
+  clip-path: polygon(50% 0, 58% 39%, 76% 26%, 63% 44%, 100% 50%, 63% 57%, 76% 75%, 58% 62%,
+    50% 100%, 42% 62%, 24% 75%, 37% 57%, 0 50%, 37% 44%, 24% 26%, 42% 39%);
+}
+
+@keyframes paint-pendant-sway {
+  0%, 100% { transform: rotate(-1.7deg); }
+  50% { transform: rotate(1.7deg); }
+}
+
+@keyframes paint-pendant-turn {
+  0%, 100% { transform: rotateY(-14deg) rotateZ(-1deg); }
+  50% { transform: rotateY(17deg) rotateZ(1deg); }
+}
+
+@keyframes paint-glass-glint {
+  0%, 28%, 50%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(.25) rotate(9deg); }
+  33% { opacity: .92; transform: translate(-50%, -50%) scale(1) rotate(19deg); }
+  39% { opacity: .64; transform: translate(-50%, -50%) scale(.71) rotate(26deg); }
+}
+
+@keyframes paint-flower-sway {
+  0%, 100% { transform: rotate(calc(var(--tilt) - 2deg)); }
+  50% { transform: rotate(calc(var(--tilt) + 2deg)); }
+}
+
+@keyframes paint-pendant-sheen {
+  0%, 19% { opacity: 0; background-position: 100% 50%; }
+  32% { opacity: .7; }
+  48%, 100% { opacity: 0; background-position: 0% 50%; }
+}
+
+@media (min-width: 701px) {
+  .duck-detail--paint .duck-detail-spread {
+    min-block-size: max(clamp(400px, 62vh, 560px), clamp(29rem, 47vw, 34.5rem));
+  }
+
+  .paint-pendant { grid-area: 1 / 1; }
+
+  .paint-museum-title,
+  .paint-glass-flowers { grid-area: 1 / 2; }
+
+  .paint-artworks { display: contents; }
+
+  .paint-artwork { position: absolute; }
+
+  .paint-artwork--sketch,
+  .paint-artwork--crown { inset-block-end: clamp(1.2rem, 2.4vw, 1.75rem); }
+
+  .paint-artwork--sketch {
+    inset-inline-start: 5.45%;
+    inline-size: min(17.33%, 11.375rem);
+  }
+
+  .paint-artwork--crown {
+    inset-inline-start: 37.35%;
+    inline-size: min(19.32%, 12.6875rem);
+  }
+
+  .paint-artwork--butterfly {
+    inset-block-start: clamp(5.9rem, 10.8vw, 7.875rem);
+    inset-inline-end: 6.2%;
+    inline-size: min(15.65%, 10.25rem);
+  }
+}
+
+@media (max-width: 700px) {
+  .paint-museum-title {
+    margin: 1.4rem 1.1rem .95rem;
+    text-align: center;
+  }
+
+  .paint-pendant {
+    --pendant-width: clamp(7rem, 36vw, 9rem);
+    --chain-drop: clamp(3.25rem, 13.7vw, 4.3rem);
+    inline-size: min(100%, 15rem);
+    margin-inline: auto;
+  }
+
+  .paint-artwork--butterfly {
+    grid-column: 1 / -1;
+    justify-self: center;
+    inline-size: min(65%, 11rem);
+  }
+
+  .paint-glass-flowers {
+    --flower-mobile-offset: clamp(.65rem, 7vw, 2.4rem);
+    margin: 0 var(--flower-mobile-offset) .6rem 0;
+  }
+
+  .paint-glass-flower--lilac { --flower-height: clamp(9.8rem, 44vw, 13rem); }
+  .paint-glass-flower--red { --flower-height: clamp(8.1rem, 36vw, 10.3rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paint-pendant-hanger,
+  .paint-pendant-glass,
+  .paint-pendant-glass::after,
+  .paint-glass-flower,
+  .paint-glint {
+    animation: none;
+  }
+
+  .paint-glass-flower { transform: rotate(var(--tilt)); }
+}

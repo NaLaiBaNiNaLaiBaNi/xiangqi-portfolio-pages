@@ -1,0 +1,26 @@
+:is(#work,#feedback) [data-stat-count] {
+  position:relative;
+  font-variant-numeric:lining-nums tabular-nums;
+  white-space:nowrap;
+}
+:is(#work,#feedback) [data-stat-count] span {
+  margin:0;
+  font:inherit;
+}
+.work-stat-value {opacity:0}
+:is(#work,#feedback) [data-stat-count] .work-stat-count {
+  position:absolute;
+  inset:0 auto auto 0;
+  display:flex;
+  align-items:flex-start;
+}
+.work-stat-digit {
+  position:relative;
+  height:1.2em;
+  height:1lh;
+  overflow:visible clip;
+  clip-path:inset(0 -.18em);
+}
+.work-stat-digit::before {content:attr(data-digit);visibility:hidden}
+.work-stat-reel {position:absolute;inset:0 0 auto;text-align:center}
+.work-stat-reel,.work-stat-reel span {display:block}

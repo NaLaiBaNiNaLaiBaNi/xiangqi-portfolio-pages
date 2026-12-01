@@ -1,0 +1,294 @@
+.folio > #about {
+  --outside-seam:#dddfe9;
+  padding:0;
+  justify-content:flex-start;
+}
+
+.outside-scene {
+  position:relative;
+  container-type:inline-size;
+  flex:none;
+  margin:0;
+  overflow:hidden;
+  background:#0c5970;
+}
+
+.outside-scene::after {
+  content:"";
+  position:absolute;
+  inset:auto 0 0;
+  height:clamp(13px,2.3cqw,27px);
+  background:linear-gradient(transparent, #c3dbe578 56%, var(--outside-seam));
+  pointer-events:none;
+}
+
+@font-face {
+  font-family:"Baloo 2 Pool";
+  src:url("outside-pool-title.woff2") format("woff2");
+  font-style:normal;
+  font-weight:800;
+  font-display:swap;
+}
+
+.outside-pool-caption {
+  position:absolute;
+  z-index:1;
+  top:13%;
+  left:5.4%;
+  pointer-events:none;
+}
+
+.folio .outside-pool-caption h2 {
+  margin:0;
+  color:#ffd14a;
+  font:800 clamp(22px,7.1vw,70px)/.82 "Baloo 2 Pool","Arial Rounded MT Bold","Arial Black",sans-serif;
+  font-size:clamp(22px,7.1cqw,70px);
+  letter-spacing:-.027em;
+  transform:rotate(-5deg);
+}
+
+.outside-pool-word {
+  position:relative;
+  isolation:isolate;
+  display:block;
+  width:max-content;
+  transform-origin:50% 70%;
+}
+
+.outside-pool-word + .outside-pool-word {margin-left:.13em}
+
+.outside-pool-word::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:auto 0 -.07em .07em;
+  height:.21em;
+  background:radial-gradient(ellipse, #042b40bd, #134a6054 52%, transparent 73%);
+}
+
+.outside-pool-lettering {
+  display:block;
+  padding:.04em .08em;
+  filter:drop-shadow(0 .045em 0 #c67f08) drop-shadow(.022em .036em 0 #8c4a08) drop-shadow(.035em .065em .045em #072b3d99);
+  -webkit-box-reflect:below -.045em linear-gradient(transparent 78%, #0000002e);
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .outside-pool-word {animation:outside-title-drift 6.8s ease-in-out infinite}
+  .outside-pool-word + .outside-pool-word {animation-duration:8.9s;animation-delay:-2.5s}
+}
+
+@keyframes outside-title-drift {
+  0%,100% {transform:translate(0,.012em) rotate(-.65deg)}
+  31% {transform:translate(.09em,-.065em) rotate(.85deg)}
+  59% {transform:translate(.028em,.037em) rotate(1.15deg)}
+  82% {transform:translate(-.05em,-.021em) rotate(-.25deg)}
+}
+
+@supports (background-clip:text) {
+  .outside-pool-lettering {
+    background:
+      radial-gradient(ellipse at 32% 33%, #fffac5 0%, #fff9c58c 31%, transparent 61%),
+      linear-gradient(177deg, #ce8107 9%, #ffe16d 25%, #fff097 34%, #ffce34 49%, #ffbd22 63%, #e8950c 78%, #ffe058 90%);
+    background-clip:text;
+    color:transparent;
+    -webkit-text-stroke:.013em #e7a51c;
+  }
+}
+
+.outside-pool {
+  position:relative;
+  width:100%;
+  aspect-ratio:2.8;
+  touch-action:pan-y pinch-zoom;
+}
+.outside-pool-water-button {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  cursor:pointer;
+}
+.outside-pool-water-button:focus-visible {outline-offset:-6px}
+.outside-pool-water-button > :is(img,canvas) {filter:saturate(.90) contrast(.95) brightness(1.015)}
+.outside-pool-water-button::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(ellipse at 76% 31%, #fef5ce17, transparent 61%),
+    linear-gradient(127deg, #102b4224, transparent 65%);
+  pointer-events:none;
+}
+.outside-pool-water,.outside-pool canvas {
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
+.outside-pool-water {object-fit:cover}
+.outside-pool-duck {
+  position:absolute;
+  z-index:2;
+  left:64.5%;
+  top:62%;
+  width:clamp(36px,9.25%,104px);
+  translate:-50% -100%;
+  transform-origin:50% 87%;
+  cursor:grab;
+  aspect-ratio:1;
+  touch-action:none;
+  user-select:none;
+}
+.outside-pool-duck[data-pool-duck="tie"] {left:32%;top:83%}
+.outside-pool-duck[data-pool-duck="flower"] {left:82%;top:77%}
+.outside-pool-duck[data-pool-duck="paint"] {left:49%;top:55%}
+.outside-pool-duck:is(.is-dragging,:focus-visible) {z-index:3}
+.outside-pool-duck:focus-visible {border-radius:50%;outline-offset:0}
+.outside-pool.is-dragging-duck,
+.outside-pool.is-dragging-duck .outside-pool-duck {cursor:grabbing}
+.outside-pool-duck::before {
+  content:"";
+  position:absolute;
+  left:17%;
+  right:-5%;
+  bottom:9%;
+  height:30%;
+  background:radial-gradient(ellipse,#052c4594,#063b5759 36%,transparent 72%);
+}
+.outside-pool-duck img {
+  position:relative;
+  display:block;
+  width:100%;
+  height:auto;
+  pointer-events:none;
+}
+.outside-pool-duck canvas {visibility:hidden}
+.outside-pool-duck.has-duck-model canvas {visibility:visible}
+.outside-pool-duck.has-duck-model img {visibility:hidden}
+.outside-pool-hint {
+  position:absolute;
+  z-index:4;
+  right:clamp(10px,2.2vw,26px);
+  bottom:clamp(10px,2.2vw,26px);
+  padding:5px 10px;
+  border:1px solid #d5f8ff73;
+  border-radius:999px;
+  background:#093c4acc;
+  color:#f0fcfc;
+  font:500 clamp(11px,1.3vw,14px)/1.35 system-ui,sans-serif;
+  pointer-events:none;
+}
+
+.outside-notes {
+  container:outside-notes / inline-size;
+  --outside-dot:radial-gradient(circle, #fff 0 36px, transparent 37px);
+  display:grid;
+  flex:1 0 auto;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.31fr) minmax(0,.72fr);
+  align-content:start;
+  align-items:start;
+  gap:clamp(12px,2.4vw,30px);
+  padding:clamp(15px,2vw,24px) clamp(18px,4vw,42px) clamp(15px,2vw,24px);
+  background:
+    linear-gradient(var(--outside-seam), #eddee786 13px, #f6cfdf24 26px, transparent 38px),
+    var(--outside-dot) -35px -40px / 144px 144px,
+    var(--outside-dot) 37px 32px / 144px 144px,
+    #f6cfdf;
+  color:#3b423a;
+}
+
+.outside-notes h3 {
+  margin:0 0 6px;
+  color:#2e4436;
+  font-size:clamp(.89rem,1.45vw,1.08rem);
+  line-height:1.4;
+}
+
+.outside-notes p,.outside-notes a {font-size:.85rem;line-height:1.55}
+.outside-notes p + p {margin-top:5px}
+.outside-notes details {padding:5px 0;border-color:#bac3b8}
+.outside-notes summary {color:#394d40;font-size:.82rem;line-height:1.35}
+.outside-notes details p {padding:4px 0 0;color:#575d53;font-size:.77rem}
+.outside-notes a {display:inline-block;margin-bottom:5px;color:#3d614a;overflow-wrap:anywhere}
+.outside-notes a:hover {text-decoration:underline}
+
+.outside-contact-label {
+  position:relative;
+  display:inline-block;
+  transform-origin:50% 82%;
+}
+
+.outside-contact-marks {
+  position:absolute;
+  inset:auto auto 88% 72%;
+  width:1.3em;
+  height:.68em;
+  color:#a54967;
+  opacity:0;
+  background:linear-gradient(currentColor,currentColor) center top/.1em .32em no-repeat;
+  pointer-events:none;
+}
+.outside-contact-marks::before,.outside-contact-marks::after {
+  content:"";
+  position:absolute;
+  top:.14em;
+  width:.1em;
+  height:.31em;
+  border-radius:1em;
+  background:currentColor;
+}
+.outside-contact-marks::before {left:.25em;transform:rotate(-32deg)}
+.outside-contact-marks::after {right:.25em;transform:rotate(32deg)}
+
+@media(prefers-reduced-motion:no-preference) {
+  .outside-contact-label {animation:outside-contact-nod 9.4s ease-in-out 1s infinite}
+  .outside-contact-marks {animation:outside-contact-glints 9.4s ease-in-out 1s infinite}
+}
+
+@keyframes outside-contact-nod {
+  0%,21%,100% {transform:rotate(0)}
+  5% {transform:rotate(-6deg)}
+  9% {transform:rotate(5deg)}
+  13% {transform:rotate(-3deg)}
+  17% {transform:rotate(1.5deg)}
+}
+@keyframes outside-contact-glints {
+  0%,18%,100% {opacity:0;transform:translateY(.17em) scale(.78)}
+  5% {opacity:.92;transform:translateY(-.06em) rotate(-7deg) scale(1)}
+  9% {opacity:1;transform:translateY(-.12em) rotate(6deg) scale(1.06)}
+  13% {opacity:.64;transform:translateY(-.05em) rotate(-4deg)}
+}
+
+.outside-notes-button {
+  display:block;
+  width:clamp(52px,8.3cqw,78px);
+  height:auto;
+  margin:clamp(10px,1.83cqw,18px) -6px 0 auto;
+  filter:drop-shadow(1px 3px 3px #842b4d43);
+}
+
+@media (min-width:761px) {
+  @container outside-notes (max-width:890px) {
+    .outside-notes-button {width:clamp(27px,calc(8cqw - 23px),45px);margin-top:3px}
+  }
+}
+
+@media(min-width:761px){
+  .outside-notes {padding-block:clamp(10px,1.35vw,18px)}
+}
+@media(max-width:760px){
+  .outside-pool {aspect-ratio:2}
+  .outside-pool-duck {left:69%;width:clamp(33px,13.6%,72px)}
+  .outside-pool-duck[data-pool-duck="tie"] {left:28.5%;top:86%}
+  .outside-pool-duck[data-pool-duck="flower"] {left:84%;top:77%}
+  .outside-pool-duck[data-pool-duck="paint"] {left:51.5%;top:55%}
+  .outside-notes {grid-template-columns:minmax(0,1fr);gap:18px}
+  .outside-notes-button {width:62px;margin-inline-end:0}
+}
