@@ -21,7 +21,7 @@
 
   const examples = {
     outfit: {
-      src: 'photography/outfit.webp', ratio: 2 / 3, crop: '', source: '穿搭示例',
+      src: 'photography/outfit-retouched.webp', ratio: 2 / 3, crop: '', source: '穿搭示例',
       alt: '戴贝雷帽、穿粉色长裙的全身穿搭', caption: '从帽子到鞋子，先把整套穿搭拍完整。',
     },
     scene: {

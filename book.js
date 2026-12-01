@@ -65,7 +65,7 @@ const chapterScripts = {
   ],
   "photography": [
     "photography-camera.js?v=guide",
-    "photography.js?v=quick-steps"
+    "photography.js?v=outfit-retouched"
   ],
   "practice": [
     "research-flight.js?v=tail-spin"
@@ -167,8 +167,11 @@ function syncDetail() {
   if (visibleDetail === key) return;
   detailFrame?.remove();
   const frame = document.createElement('iframe');
+  frame.name = 'portfolio-detail';
   frame.title = link.dataset.detailTitle;
-  frame.src = link.href;
+  const frameUrl = new URL(link.href);
+  frameUrl.searchParams.set('v', 'single-detail-controls');
+  frame.src = frameUrl;
   frame.addEventListener('load', () => {
     const detailDocument = frame.contentDocument;
     if (!detailDocument) return;

@@ -1104,6 +1104,9 @@ section.profile-spread {
   display:grid;
   grid-template-rows:auto minmax(0,1fr);
 }
+.reader:has(.reader-detail[open]) > :is(.reader-bar,.stage,.controls) {
+  visibility:hidden;
+}
 .reader-detail-bar {
   display:flex;
   align-items:center;
