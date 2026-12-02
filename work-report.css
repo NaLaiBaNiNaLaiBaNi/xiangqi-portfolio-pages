@@ -6,21 +6,17 @@
   display:flex;
   flex-direction:column;
   justify-content:safe center;
-  gap:clamp(10px,1.5vw,17px);
-  padding:clamp(16px,2.25vw,27px) clamp(20px,4.1vw,48px);
-  background:radial-gradient(ellipse at 100% 0%,#dfe9df,transparent 64%),#f8f6ee;
+  gap:clamp(8px,1.25vw,15px);
+  padding:clamp(15px,2vw,24px) clamp(20px,4.1vw,48px);
+  background:radial-gradient(ellipse at 100% 0%,#dce8dc,transparent 66%),#f8f6ee;
   color:var(--report-ink);
 }
 
-.work-report-heading {
-  position:static;
-  background:none;
-  border:0;
-}
+.work-report-heading {position:static;background:none;border:0}
 
 .work-report-heading .work-report-kicker {
   color:var(--report-accent);
-  font-size:.8rem;
+  font-size:.76rem;
   font-weight:650;
   letter-spacing:.1em;
 }
@@ -28,52 +24,55 @@
 .work-report-kicker span {margin-inline:.22em}
 
 .folio .work-report-heading h2 {
-  margin:4px 0 8px;
-  font-size:clamp(1.7rem,3.85vw,3.05rem);
-  line-height:1.17;
+  margin:3px 0 6px;
+  font-size:clamp(1.68rem,3.55vw,2.95rem);
+  line-height:1.15;
   letter-spacing:.024em;
 }
 
 .work-report-heading > p:last-child {
+  max-width:none;
   color:var(--report-muted);
-  font-size:clamp(.9rem,1.4vw,1rem);
-  line-height:1.53;
+  font-size:clamp(.84rem,1.36vw,1rem);
+  line-height:1.44;
 }
 
 .work-report-grid {
   display:grid;
-  grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);
-  align-items:stretch;
-  gap:clamp(13px,2vw,23px);
+  grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);
+  gap:clamp(10px,1.6vw,20px);
 }
 
-.work-report-matrix {
+.work-report-matrix,.work-report-chart {
   min-width:0;
-  padding:clamp(10px,1.42vw,17px);
+  padding:clamp(9px,1.24vw,15px);
   border:1px solid var(--report-line);
-  border-radius:10px;
-  background:#fffdf7;
+  border-radius:9px;
 }
+
+.work-report-matrix {background:#fffdf7}
 
 .work-report-matrix table {
   width:100%;
   border-collapse:collapse;
   table-layout:fixed;
-  font-size:clamp(.82rem,1.35vw,.972rem);
-  line-height:1.42;
+  font-size:clamp(.82rem,1.35vw,.97rem);
+  line-height:1.38;
   text-align:left;
 }
 
-.work-report-matrix caption {
-  padding:0 0 9px;
+.work-report-matrix caption,.work-report-chart h3 {
+  margin:0;
+  padding:0 0 6px;
   color:var(--report-ink);
-  font-size:clamp(1rem,1.74vw,1.22rem);
+  font-size:clamp(1rem,1.74vw,1.2rem);
   font-weight:700;
+  line-height:1.35;
   text-align:left;
 }
 
 .work-report-matrix :is(th,td) {
-  padding:clamp(5px,.7vw,8px) 7px;
+  padding:clamp(4px,.65vw,8px) 7px;
   border-bottom:1px solid #d9e1d7;
   vertical-align:top;
 }
@@ -84,69 +83,119 @@
   font-weight:650;
 }
 
-.work-report-matrix th:first-child {width:21%}
+.work-report-matrix th:first-child {width:24%}
+.work-report-matrix th:nth-child(2) {width:30%}
 .work-report-matrix tbody th {color:var(--report-accent)}
 .work-report-matrix tbody tr:last-child > * {border-bottom:0}
 
-.work-report-findings {
+.work-report-chart {
   display:flex;
   flex-direction:column;
-  justify-content:space-between;
-  gap:10px;
-  min-width:0;
+  background:#ecf1e8;
 }
 
-.work-report-findings article {
-  padding:clamp(7px,1vw,12px) clamp(10px,1.45vw,17px);
-  border-left:2px solid #8ba293;
-  background:#eaf0e7;
-}
-
-.work-report-findings h3 {
+.work-report-chart-heading {
   display:flex;
   flex-wrap:wrap;
+  justify-content:space-between;
   align-items:baseline;
-  gap:4px 10px;
-  margin:0 0 4px;
-  font-size:clamp(.95rem,1.53vw,1.12rem);
-  line-height:1.36;
+  column-gap:8px;
 }
 
-.work-report-findings h3 span {
-  color:var(--report-accent);
-  font-size:.84em;
-  font-weight:650;
+.work-report-chart-heading p {
+  color:var(--report-muted);
+  font-size:.76rem;
 }
 
-.work-report-findings p {
-  font-size:clamp(.875rem,1.35vw,.975rem);
-  line-height:1.47;
+.work-report-bars {
+  display:grid;
+  gap:clamp(8px,1.1vw,14px);
+  margin:4px 0 8px;
 }
 
-.work-report-findings .work-report-opportunity {
-  color:#f7f9f4;
-  border-color:#729584;
+.work-report-bars dt {
+  font-size:clamp(.82rem,1.28vw,.95rem);
+  line-height:1.4;
+}
+
+.work-report-bars dd {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 2.2em;
+  align-items:center;
+  gap:10px;
+  margin:1px 0 0;
+  color:#284e40;
+  font:700 clamp(1rem,1.92vw,1.33rem)/1.2 system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+
+.work-report-bar {
+  display:block;
+  height:9px;
+  border-radius:2px;
+  background:#d2dfd1;
+  overflow:hidden;
+}
+
+.work-report-bar > span {display:block;height:100%;background:#54836e}
+.work-report-bar-full {width:100%}
+.work-report-bar-three {width:75%}
+
+.work-report-reading {
+  margin-top:auto;
+  padding-top:6px;
+  border-top:1px solid #cfdbcf;
+  color:var(--report-muted);
+  font-size:clamp(.81rem,1.25vw,.93rem);
+  line-height:1.4;
+}
+
+.work-report-judgment {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);
+  align-items:center;
+  gap:clamp(8px,1.5vw,18px);
+  padding:clamp(8px,1.13vw,14px) clamp(11px,1.5vw,18px);
+  border-radius:7px;
   background:#355b4d;
+  color:#f7f9f4;
+}
+
+.work-report-judgment > div p {
+  color:#d3e6d7;
+  font-size:.74rem;
+  font-weight:650;
+  letter-spacing:.05em;
+}
+
+.work-report-judgment h3 {
+  margin:2px 0 0;
+  font-size:clamp(1rem,1.75vw,1.22rem);
+  line-height:1.32;
+}
+
+.work-report-judgment > p {
+  font-size:clamp(.84rem,1.3vw,.95rem);
+  line-height:1.42;
 }
 
 .work-report-source {
   color:var(--report-muted);
-  font-size:.76rem;
-  line-height:1.5;
+  font-size:.72rem;
+  line-height:1.38;
 }
 
 @media(min-width:661px) and (max-width:1050px) {
-  .folio .work-report-spread {padding-block:14px;gap:10px}
-  .work-report-matrix :is(th,td) {padding-block:5px}
+  .folio .work-report-spread {padding-block:13px;gap:8px}
+  .work-report-matrix :is(th,td) {padding-block:4px}
 }
 
 @media(max-width:660px) {
   .folio .work-report-spread {justify-content:flex-start;padding-inline:15px}
-  .work-report-grid {grid-template-columns:minmax(0,1fr)}
-  .work-report-matrix {padding-inline:6px}
-  .work-report-matrix caption {padding-inline:5px}
+  .work-report-grid,.work-report-judgment {grid-template-columns:minmax(0,1fr)}
+  .work-report-matrix {padding-inline:7px}
   .work-report-matrix :is(th,td) {padding-inline:4px}
   .work-report-matrix th:first-child {width:32%}
-  .work-report-findings p {font-size:.94rem}
+  .work-report-matrix th:nth-child(2) {width:28%}
 }
 
