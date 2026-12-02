@@ -14,6 +14,7 @@
   const waves = [];
   const cover = [1, 1];
   let renderer;
+  let waterReady = false;
   let frame = 0;
   let lastPaint;
   let idleTime = 0;
@@ -132,7 +133,12 @@
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+    try {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+    } catch {
+      return;
+    }
+    if (gl.getError() !== gl.NO_ERROR) return;
 
     const imageUniform = gl.getUniformLocation(program, 'uImage');
     const coverUniform = gl.getUniformLocation(program, 'uCover');
@@ -290,11 +296,22 @@
       lastPointer = undefined;
       return;
     }
-    if (!image.naturalWidth) return;
+    if (!waterReady) return;
     if (!renderer) renderer = createRefraction() || createRippleOverlay();
     if (!renderer) return;
     surfaceNeedsResize = true;
     requestFrame();
+  }
+
+  async function prepareWater() {
+    if (!image.complete || !image.naturalWidth) return;
+    try {
+      await image.decode();
+    } catch {
+      return;
+    }
+    waterReady = true;
+    sync();
   }
 
   function disturb(x, y, strength) {
@@ -330,16 +347,17 @@
   waterButton.addEventListener('click', event => {
     if (event.detail === 0) disturb(.5, .5, 1);
   });
-  canvas.addEventListener('webglcontextlost', () => {
+  canvas.addEventListener('webglcontextlost', event => {
+    if (event.target !== canvas) return;
     renderer = createRippleOverlay();
     sync();
   }, {once:true});
-  image.addEventListener('load', sync);
+  image.addEventListener('load', prepareWater, {once:true});
   reducedMotion.addEventListener('change', sync);
   document.addEventListener('visibilitychange', sync);
   new ResizeObserver(sync).observe(pool);
   const stateObserver = new MutationObserver(sync);
   stateObserver.observe(page, {attributes:true,attributeFilter:['hidden']});
   stateObserver.observe(book, {attributes:true,attributeFilter:['data-detail-open']});
-  sync();
+  prepareWater();
 })();

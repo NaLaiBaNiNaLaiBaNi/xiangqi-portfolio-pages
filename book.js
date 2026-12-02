@@ -71,7 +71,7 @@ const chapterScripts = {
     "research-flight.js?v=visible-squirrel"
   ],
   "about": [
-    "outside-pool.js?v=pool-first-paint",
+    "outside-pool.js?v=decoded-water",
     "outside-duck.js?v=pool-first-paint"
   ]
 };
