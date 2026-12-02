@@ -68,7 +68,7 @@ const chapterScripts = {
     "photography.js?v=first-click"
   ],
   "practice": [
-    "research-flight.js?v=tail-spin"
+    "research-flight.js?v=visible-squirrel"
   ],
   "about": [
     "outside-pool.js?v=pool-first-paint",

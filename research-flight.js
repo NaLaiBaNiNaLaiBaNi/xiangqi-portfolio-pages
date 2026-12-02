@@ -59,5 +59,8 @@
   reducedMotion.addEventListener('change', event => {
     if (event.matches) resetFlight();
   });
+  // The chapter loads this script on entry, so request the hidden artwork now.
+  sprite.loading = 'eager';
+  tail.loading = 'eager';
   syncFlight();
 })();
