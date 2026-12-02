@@ -157,6 +157,30 @@
   line-height:1.43;
 }
 
+.work-report-heading a,.work-report-handoff a {
+  color:#285647;
+  font-weight:650;
+  text-decoration:underline;
+  text-underline-offset:.19em;
+}
+
+.work-report-footer {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:4px 12px;
+}
+
+.work-report-footer p {margin:0}
+
+.work-report-handoff {
+  max-width:none;
+  color:var(--report-muted);
+  font-size:clamp(.8rem,1.2vw,.92rem);
+  line-height:1.45;
+}
+
 .work-report-source {
   color:var(--report-muted);
   font-size:.72rem;
