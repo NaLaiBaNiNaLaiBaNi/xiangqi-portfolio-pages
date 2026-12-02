@@ -325,4 +325,5 @@
   window.addEventListener('pagehide', stopHiddenCamera);
 
   render();
+  root.dispatchEvent(new Event('photography-ready'));
 })();

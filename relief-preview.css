@@ -122,7 +122,7 @@
 .creation-orchid {
   position:absolute;
   inset:0;
-  background:url("relief-orchid-export.png") center / contain no-repeat;
+  background:url("relief-orchid-export.webp") center / contain no-repeat;
 }
 .creation-viewport-live {background:radial-gradient(ellipse at 48% 44%,#191d25,#050506 72%)}
 .creation-viewport-live .creation-orchid {display:none}
@@ -277,7 +277,9 @@
   font-size:.86em;
 }
 .creation-ready {white-space:nowrap}
-.creation-ready::before {content:"";display:inline-block;width:.55em;aspect-ratio:1;margin-right:.42em;border-radius:50%;background:#61cc92;vertical-align:.09em}
+.creation-ready::before {content:"";display:inline-block;width:.55em;aspect-ratio:1;margin-right:.42em;border-radius:50%;background:var(--model-status-color,#8793a5);vertical-align:.09em}
+.creation-ready[data-model-state="loading"] {--model-status-color:#e7be7f}
+.creation-ready[data-model-state="ready"] {--model-status-color:#61cc92}
 
 @container work-preview (max-width:560px) {
   .creation-body {grid-template-columns:minmax(0,24%) minmax(0,1fr) minmax(0,24%)}

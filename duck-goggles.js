@@ -1,21 +1,14 @@
-const dismissGogglesStory = document.querySelector(".duck-goggles-dismiss");
-const gogglesStory = dismissGogglesStory.closest("article");
+const gogglesStory = document.querySelector(".duck-detail-story");
 const gogglesMemory = document.querySelector(".duck-goggles-memory");
 const gogglesMemories = [...gogglesMemory.children];
 const gogglesMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
-async function revealGogglesMemory(event) {
-  if (event.target.closest?.("a[href]")) return;
-
-  document.removeEventListener("click", revealGogglesMemory);
-  const keyboardStart = event.detail === 0 && event.target === dismissGogglesStory;
-  gogglesStory.inert = true;
-  gogglesStory.classList.add("is-dismissed");
+async function revealGogglesMemory() {
   await Promise.allSettled(gogglesStory.getAnimations().map(animation => animation.finished));
 
   gogglesStory.hidden = true;
   gogglesMemory.hidden = false;
-  if (keyboardStart) gogglesMemory.focus({preventScroll: true});
+  if (gogglesStory.hasAttribute("data-dismissed-by-keyboard")) gogglesMemory.focus({preventScroll: true});
 
   for (const memory of gogglesMemories) {
     await Promise.allSettled([...memory.querySelectorAll("img")].map(image => image.decode()));
@@ -31,5 +24,5 @@ async function revealGogglesMemory(event) {
   }
 }
 
-document.addEventListener("click", revealGogglesMemory);
-dismissGogglesStory.hidden = false;
+if (gogglesStory.classList.contains("is-dismissed")) revealGogglesMemory();
+else gogglesStory.addEventListener("goggles-story-dismissed", revealGogglesMemory, {once: true});

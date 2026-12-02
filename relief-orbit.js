@@ -2,6 +2,7 @@
   const viewport = document.querySelector('.creation-viewport');
   const canvas = viewport.querySelector('.creation-model-canvas');
   const hint = viewport.querySelector('.creation-orbit-hint');
+  const status = viewport.closest('.creation-workbench').querySelector('.creation-ready');
   const materialButtons = viewport.querySelectorAll('button[data-material]');
   const materialModes = { original:0, blue:1, normal:2 };
   const sourceGrid = 513;
@@ -33,29 +34,57 @@
   function showModel() {
     if (!mesh || !context || context.isContextLost()) return;
     renderer = createReliefRenderer(canvas, context, mesh);
-    if (!renderer) return;
+    if (!renderer) {
+      showStaticPreview();
+      return;
+    }
     renderer.loadTexture(texture);
     ready = true;
     canvas.hidden = false;
     hint.hidden = false;
     for (const button of materialButtons) button.disabled = false;
     viewport.classList.add('creation-viewport-live');
+    status.dataset.modelState = 'ready';
+    status.textContent = '3D 场景已就绪';
     drawSoon();
   }
 
+  function showStaticPreview() {
+    ready = false;
+    renderer = null;
+    canvas.hidden = true;
+    hint.hidden = true;
+    for (const button of materialButtons) button.disabled = true;
+    viewport.classList.remove('creation-viewport-live');
+    status.dataset.modelState = 'static';
+    status.textContent = '静态预览';
+  }
+
+  async function loadHeights() {
+    const compressed = typeof DecompressionStream === 'function';
+    const response = await fetch(compressed ? 'relief-orchid-height-gzip.bin' : 'relief-orchid-height.bin');
+    if (!response.ok) throw new Error('Orchid relief heightmap could not be loaded.');
+    const buffer = compressed
+      ? await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+      : await response.arrayBuffer();
+    if (buffer.byteLength !== sourceGrid * sourceGrid * Float32Array.BYTES_PER_ELEMENT) {
+      throw new Error('Invalid orchid relief heightmap size.');
+    }
+    return new Float32Array(buffer);
+  }
+
   async function loadModel() {
-    context = canvas.getContext('webgl2', { antialias:true });
-    if (!context) return;
-    texture.src = 'relief-orchid-export.png';
     try {
-      const [response] = await Promise.all([fetch('relief-orchid-height.bin'), texture.decode()]);
-      if (!response.ok) return;
-      const buffer = await response.arrayBuffer();
-      if (buffer.byteLength !== sourceGrid * sourceGrid * Float32Array.BYTES_PER_ELEMENT) return;
-      mesh = reliefMesh(new Float32Array(buffer));
+      context = canvas.getContext('webgl2', { antialias:true });
+      if (!context) return;
+      status.dataset.modelState = 'loading';
+      status.textContent = '正在加载 3D 预览';
+      texture.src = 'relief-orchid-export.webp';
+      const [heights] = await Promise.all([loadHeights(), texture.decode()]);
+      mesh = reliefMesh(heights);
       showModel();
     } catch {
-      // The source texture remains visible as a static preview if the mesh cannot load.
+      showStaticPreview();
     }
   }
 
@@ -82,12 +111,7 @@
 
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();
-    ready = false;
-    renderer = null;
-    canvas.hidden = true;
-    hint.hidden = true;
-    for (const button of materialButtons) button.disabled = true;
-    viewport.classList.remove('creation-viewport-live');
+    showStaticPreview();
   });
   canvas.addEventListener('webglcontextrestored', () => {
     showModel();

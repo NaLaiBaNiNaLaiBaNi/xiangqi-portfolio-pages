@@ -56,7 +56,7 @@ const chapterScripts = {
     "tunnel.js?v=layered-photo-textures"
   ],
   "work": [
-    "relief-orbit.js?v=orchid-export-model",
+    "relief-orbit.js?v=compressed-relief",
     "work-stats.js?v=2"
   ],
   "feedback": [
@@ -65,7 +65,7 @@ const chapterScripts = {
   ],
   "photography": [
     "photography-camera.js?v=guide",
-    "photography.js?v=outfit-retouched"
+    "photography.js?v=first-click"
   ],
   "practice": [
     "research-flight.js?v=tail-spin"
@@ -170,7 +170,7 @@ function syncDetail() {
   frame.name = 'portfolio-detail';
   frame.title = link.dataset.detailTitle;
   const frameUrl = new URL(link.href);
-  frameUrl.searchParams.set('v', 'single-detail-controls');
+  frameUrl.searchParams.set('v', 'detail-return');
   frame.src = frameUrl;
   frame.addEventListener('load', () => {
     const detailDocument = frame.contentDocument;

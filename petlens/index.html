@@ -1,6 +1,18 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>爪印 PetLens｜视觉 AI 产品案例</title><meta name="description" content="宠物品种识别产品从模型结果到用户确认、宠物档案与冒险陪伴的迭代案例。"><link rel="stylesheet" href="case.css?v=2-breed"><style>html[data-book-embed] [data-book-return]{display:none!important}</style><script>if(window.frameElement?.name==='portfolio-detail')document.documentElement.setAttribute('data-book-embed','')</script></head><body>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>爪印 PetLens｜视觉 AI 产品案例</title><meta name="description" content="宠物品种识别产品从模型结果到用户确认、宠物档案与冒险陪伴的迭代案例。"><link rel="stylesheet" href="case.css?v=2-breed"><style>html[data-book-embed] [data-book-return]{display:none!important}</style><script>
+if (window.frameElement?.name === 'portfolio-detail') {
+  document.documentElement.setAttribute('data-book-embed', '');
+  // Install before images load so section jumps can't add to the portfolio's history.
+  document.addEventListener('click', event => {
+    const anchor = event.target.closest('a[href^="#"]');
+    if (!anchor || anchor.target || event.defaultPrevented || event.button !== 0 ||
+        event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    window.location.replace(anchor.href);
+  });
+}
+</script></head><body>
 <nav class="case-nav" aria-label="案例导航"><a class="case-brand" href="../#petlens" data-book-return>← 返回作品集</a><div><a href="#recognition">识别与确认</a><a href="#companion">宠物陪伴</a><a href="#validation">验证记录</a></div><a class="case-try" href="#recognition">查看原型界面</a></nav>
 <main id="top"><header class="case-hero"><div class="hero-copy"><span class="project-type">视觉 AI 产品案例 · 课程项目</span><h1>认出它，<br>也记得它。</h1><p class="hero-lead">让一次宠物识别，走向可确认的资料，<br>和愿意继续记录的小日常。</p><p class="project-context">从拍照识别、多宠逐只查看，到纠错、档案与专属冒险角色的可运行原型。2026 年 11 月迭代。</p><a class="reading-link" href="#problem">看看这次解决了什么</a></div><figure class="hero-product"><img src="assets/profile-samoyed-v2.png" alt="实际宠物档案界面：真实宠物照片与按已确认品种匹配的萨摩耶冒险形象并列呈现"><figcaption>实际原型界面 · “云朵”为示例档案</figcaption></figure></header>
 <section class="case-section problem-section" id="problem"><div class="section-title"><span>问题从哪里来</span><h2>给出一个名称之后，<br>用户还需要下一步。</h2></div><div class="problem-copy"><p>项目从课程要求中的“拍照识别猫狗品种”开始。在迭代讨论中，需求逐渐具体：合照里要逐只给出品种；结果只留最高候选；界面应温馨、有插画，也能真正玩起来。</p><p>当识别不准时，单纯显示一个高分名称容易让用户困惑。加入独立游戏之后，还需要回答：它为什么属于这个宠物产品？</p><blockquote>这次选择把“核对结果”和“自己的宠物”作为连接点。</blockquote><p class="scope-note">依据：项目迭代反馈与原型观察。尚未开展外部用户访谈；以下需求判断是待验证的产品假设。</p></div></section>

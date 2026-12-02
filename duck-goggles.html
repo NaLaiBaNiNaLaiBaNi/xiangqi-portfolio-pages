@@ -6,7 +6,23 @@
   <meta name="description" content="叶香琪 · 屏幕之外 · 泳镜鸭">
   <title>泳镜鸭 · 叶香琪的作品集</title>
   <link rel="stylesheet" href="./duck-detail.css?v=goggles-certificates">
-  <script src="./duck-goggles.js?v=certificates" defer></script>
+  <script>
+    document.addEventListener("click", function dismissGogglesStory(event) {
+      if (event.target.closest?.("a[href]")) return;
+
+      const story = document.querySelector(".duck-detail-story");
+      if (!story) return;
+
+      document.removeEventListener("click", dismissGogglesStory);
+      if (event.detail === 0 && event.target.matches(".duck-goggles-dismiss")) {
+        story.setAttribute("data-dismissed-by-keyboard", "");
+      }
+      story.inert = true;
+      story.classList.add("is-dismissed");
+      story.dispatchEvent(new Event("goggles-story-dismissed"));
+    });
+  </script>
+  <script src="./duck-goggles.js?v=first-click" defer></script>
 <style>html[data-book-embed] [data-book-return]{display:none!important}</style><script>if(window.frameElement?.name==='portfolio-detail')document.documentElement.setAttribute('data-book-embed','')</script></head>
 <body class="duck-detail duck-detail--goggles">
   <div class="duck-detail-ripples" aria-hidden="true">
@@ -33,7 +49,7 @@
         <p class="duck-detail-name">指尖触水，涟漪轻漾</p>
         <h1 id="duck-title">让水面回应你</h1>
         <p class="duck-detail-copy">静听水响，自有力量漫上来。我破浪而游，划开涟漪，浪涛携我缓缓向前。</p>
-        <button class="duck-goggles-dismiss" type="button" aria-label="展开游泳影像" aria-controls="goggles-memory" hidden></button>
+        <button class="duck-goggles-dismiss" type="button" aria-label="展开游泳影像" aria-controls="goggles-memory"></button>
       </article>
       <section id="goggles-memory" class="duck-goggles-memory" aria-label="游泳影像" tabindex="-1" hidden>
         <figure class="duck-goggles-photo" style="--x: 3.23%; --y: 2.31%; --w: 46.29%; --ratio: 487 / 336" hidden>
