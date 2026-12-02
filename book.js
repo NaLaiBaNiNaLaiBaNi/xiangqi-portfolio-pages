@@ -1,6 +1,6 @@
 const main=document.querySelector('main');
 const pages=[...main.querySelectorAll(':scope > section')];
-const names=['封面','个人介绍','三个切面','图文成雕','竞品调研','用户反馈','摄影构思','无人机研究','企业实习','爪印 PetLens','屏幕之外'];
+const names=['封面','个人介绍','三个切面','图文成雕','市场调研','用户反馈','摄影构思','无人机研究','企业实习','爪印 PetLens','屏幕之外'];
 const ids=['cover','top','sage-page','work','work-report','feedback','photography','practice','internship','petlens','about'];
 const pageTotal=String(pages.length).padStart(2,'0');
 const lastPage = names.length - 1;
