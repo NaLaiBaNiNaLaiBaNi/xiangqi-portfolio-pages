@@ -28,6 +28,7 @@
     contextGeneration:0,
   }));
   const meshes = new Map();
+  const poolImages = [...pool.querySelectorAll('img')];
   let width = 0;
   let height = 0;
   let frame = 0;
@@ -36,9 +37,7 @@
   let press;
   let drag;
   let suppressClick = false;
-  let modelTimer = 0;
-  let loadingModel = false;
-  let startedModels = false;
+  let pendingModel;
 
   function clamp(value,min,max) {
     return Math.max(min,Math.min(max,value));
@@ -224,10 +223,13 @@
     if (event.target === pool) releaseDrag(event);
   });
 
-  async function loadMesh(url) {
-    const response = await fetch(url, {priority:'low'});
+  async function loadMesh(url, signal) {
+    const compressed = typeof DecompressionStream === 'function';
+    const response = await fetch(compressed ? url.replace(/\.bin$/, '-gzip.bin') : url, {priority:'low', signal});
     if (!response.ok) throw new Error('Duck model could not be loaded');
-    const data = await response.arrayBuffer();
+    const data = compressed
+      ? await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+      : await response.arrayBuffer();
     const header = new DataView(data);
     const vertexCount = header.getUint32(0,true);
     const indexCount = header.getUint32(4,true);
@@ -242,18 +244,25 @@
     };
   }
 
-  async function loadAppearance({mesh,texture}) {
-    if (!meshes.has(mesh)) {
-      meshes.set(mesh,loadMesh(mesh).catch(error => {
-        meshes.delete(mesh);
-        throw error;
-      }));
-    }
+  async function loadAppearance({mesh,texture}, signal) {
+    const model = meshes.get(mesh) ?? loadMesh(mesh, signal).then(geometry => {
+      meshes.set(mesh, geometry);
+      return geometry;
+    });
+    const response = fetch(texture.replace(/\.webp$/, '-512.webp'), {priority:'low', signal}).then(result => {
+      if (!result.ok) throw new Error('Duck texture could not be loaded');
+      return result.blob();
+    });
+    const [geometry, pixels] = await Promise.all([model, response]);
     const image = new Image();
-    image.fetchPriority = 'low';
-    image.src = texture;
-    const [geometry] = await Promise.all([meshes.get(mesh),image.decode()]);
-    return {...geometry,texture:image};
+    const localTexture = URL.createObjectURL(pixels);
+    try {
+      image.src = localTexture;
+      await image.decode();
+      return {...geometry, texture:image};
+    } finally {
+      URL.revokeObjectURL(localTexture);
+    }
   }
 
   function resizeCanvas(duck) {
@@ -262,43 +271,41 @@
     if (size && (canvas.width !== size || canvas.height !== size)) canvas.width = canvas.height = size;
   }
 
-  async function initializeRenderer(duck) {
+  async function initializeRenderer(duck, signal) {
     duck.attempted = true;
     const generation = duck.contextGeneration;
     try {
       const gl = duck.canvas.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:true,powerPreference:'low-power'});
       if (!gl) return;
-      duck.appearance ??= loadAppearance(duck.style);
-      const appearance = await duck.appearance;
+      duck.appearance ??= await loadAppearance(duck.style, signal);
       if (generation !== duck.contextGeneration) return;
       if (!isActive()) {
         duck.attempted = false;
         return;
       }
       if (gl.isContextLost()) return;
-      duck.renderer = createRenderer(gl,appearance,duck.style.zoom);
+      duck.renderer = createRenderer(gl,duck.appearance,duck.style.zoom);
       if (!duck.renderer) return;
       requestFrame();
     } catch {
-      duck.appearance = undefined;
+      if (signal.aborted) duck.attempted = false;
     }
   }
 
-
-  function scheduleModel() {
-    if (!isActive() || loadingModel || modelTimer) return;
+  async function scheduleModel() {
+    if (!isActive() || pendingModel || !poolImages.every(image => image.complete)) return;
     const next = ducks.find(duck => !duck.attempted);
     if (!next) return;
-    // Give the previews priority and keep only one mesh and texture pair in flight.
-    modelTimer = window.setTimeout(async () => {
-      modelTimer = 0;
-      if (!isActive()) return;
-      startedModels = true;
-      loadingModel = true;
-      await initializeRenderer(next);
-      loadingModel = false;
+    // The lightweight previews and water load first. Keep one optional model in flight.
+    const controller = new AbortController();
+    pendingModel = controller;
+    try {
+      await initializeRenderer(next, controller.signal);
+    } finally {
+      controller.abort();
+      pendingModel = undefined;
       scheduleModel();
-    }, startedModels ? 90 : 600);
+    }
   }
 
   function createRenderer(gl,mesh,zoom = 1.6) {
@@ -439,7 +446,7 @@
     if (!isActive() || !height || !width) return;
     const time = now/1000;
     const interval = 1 / (drag ? 36 : 24);
-    if (lastStep === undefined || time-lastStep >= interval || motion.matches) {
+    if (lastStep === undefined || time-lastStep + .001 >= interval || motion.matches) {
       const elapsed = lastStep === undefined ? 1/36 : Math.min(time-lastStep,.05);
       lastStep = time;
       if (!motion.matches) motionTime += elapsed;
@@ -452,8 +459,7 @@
 
   function sync() {
     if (!isActive()) {
-      clearTimeout(modelTimer);
-      modelTimer = 0;
+      pendingModel?.abort();
       releaseDrag();
       cancelAnimationFrame(frame);
       frame = 0;
@@ -478,6 +484,10 @@
       duck.attempted = false;
       scheduleModel();
     });
+  }
+  for (const image of poolImages) {
+    image.addEventListener('load', scheduleModel, {once:true});
+    image.addEventListener('error', scheduleModel, {once:true});
   }
   motion.addEventListener('change',sync);
   document.addEventListener('visibilitychange',sync);

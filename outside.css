@@ -135,15 +135,11 @@
 }
 .outside-pool canvas[hidden] {display:none}
 .outside-pool-water {object-fit:cover}
+.outside-pool-water-button > :is(img,canvas) {opacity:0}
+.outside-pool-water-button > .is-water-painted {opacity:1}
 @media(prefers-reduced-motion:no-preference) {
-  .outside-pool-water-button > canvas {
-    opacity:1;
-    transition:opacity .24s ease-out;
-  }
-
-  @starting-style {
-    .outside-pool-water-button > canvas:not([hidden]) {opacity:0}
-  }
+  .outside-pool-water.is-water-painted {transition:opacity .36s ease-out}
+  .outside-pool-water-button > canvas.is-water-painted {transition:opacity .28s ease-out}
 }
 .outside-pool-duck {
   position:absolute;
@@ -181,9 +177,12 @@
   height:auto;
   pointer-events:none;
 }
-.outside-pool-duck canvas {visibility:hidden}
-.outside-pool-duck.has-duck-model canvas {visibility:visible}
-.outside-pool-duck.has-duck-model img {visibility:hidden}
+.outside-pool-duck canvas {opacity:0}
+.outside-pool-duck.has-duck-model canvas {opacity:1}
+.outside-pool-duck.has-duck-model img {opacity:0}
+@media(prefers-reduced-motion:no-preference) {
+  .outside-pool-duck.has-duck-model :is(img,canvas) {transition:opacity .18s ease-out}
+}
 .outside-pool-hint {
   position:absolute;
   z-index:4;

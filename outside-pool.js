@@ -10,11 +10,13 @@
   let canvas = waterButton.querySelector('canvas');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const waveLimit = 8;
+  const imageBlendMs = 360;
   const idlePeriod = 16;
   const waves = [];
   const cover = [1, 1];
   let renderer;
   let waterReady = false;
+  let waterRevealTime = 0;
   let frame = 0;
   let lastPaint;
   let idleTime = 0;
@@ -172,7 +174,7 @@
   // Refract the clipped water in strips when WebGL is unavailable.
   function createRippleOverlay() {
     const replacement = canvas.cloneNode();
-    replacement.hidden = true;
+    replacement.classList.remove('is-water-painted');
     canvas.replaceWith(replacement);
     canvas = replacement;
     const ctx = canvas.getContext('2d');
@@ -271,17 +273,18 @@
     while (waves.length && time - waves[0].start > lifetime) waves.shift();
 
     if (!waves.length && reducedMotion.matches) {
-      canvas.hidden = true;
+      canvas.classList.remove('is-water-painted');
       lastPaint = undefined;
       return;
     }
     const frameInterval = 1000 / (waves.length ? 30 : 20);
-    if (surfaceNeedsResize || lastPaint === undefined || now - lastPaint >= frameInterval) {
+    if (surfaceNeedsResize || lastPaint === undefined || now - lastPaint + 1 >= frameInterval) {
       // A resize clears the canvas. Redraw in this callback before compositing.
       if (surfaceNeedsResize && !resizeSurface()) return;
       surfaceNeedsResize = false;
       if (lastPaint !== undefined && !reducedMotion.matches) idleTime += Math.min((now - lastPaint) / 1000, .075);
-      canvas.hidden = !renderer.draw(time, idleTime);
+      const painted = renderer.draw(time, idleTime);
+      canvas.classList.toggle('is-water-painted', painted && now >= waterRevealTime);
       lastPaint = now;
     }
     requestFrame();
@@ -289,6 +292,7 @@
 
   function sync() {
     if (!isActive()) {
+      canvas.classList.remove('is-water-painted');
       cancelAnimationFrame(frame);
       frame = 0;
       lastPaint = undefined;
@@ -310,7 +314,10 @@
     } catch {
       return;
     }
+    if (waterReady) return;
     waterReady = true;
+    image.classList.add('is-water-painted');
+    waterRevealTime = performance.now() + (reducedMotion.matches ? 0 : imageBlendMs);
     sync();
   }
 
